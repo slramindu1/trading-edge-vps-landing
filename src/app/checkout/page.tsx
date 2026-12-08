@@ -20,48 +20,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-// ─── Error Reporter ───────────────────────────────────────────────────────────
-// Sends a detailed failure report to the owner's personal email via the
-// /api/error-report endpoint whenever anything goes wrong for a user.
-async function sendErrorReport(payload: {
-  stage: string; // "send-code" | "verify" | "coupon" | "file-upload" | "payment"
-  errorMessage: string;
-  userEmail?: string;
-  userName?: string;
-  amount?: number;
-  discount?: number;
-  couponCode?: string;
-  fileName?: string;
-  fileSize?: number;
-  fileMime?: string;
-  serverResponse?: unknown;
-}) {
-  try {
-    // Collect browser / device signal info automatically
-    const signalInfo = {
-      userAgent: navigator.userAgent,
-      platform: navigator.platform,
-      language: navigator.language,
-      screenResolution: `${screen.width}x${screen.height}`,
-      viewportSize: `${window.innerWidth}x${window.innerHeight}`,
-      onLine: navigator.onLine,
-      timestamp: new Date().toISOString(),
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      referrer: document.referrer || "direct",
-      url: window.location.href,
-    };
-
-    await fetch("/api/error-report", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, signalInfo }),
-    });
-  } catch {
-    // Silently swallow — we never want error reporting itself to break the UX
-  }
-}
-// ─────────────────────────────────────────────────────────────────────────────
-
 export default function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [isEmailEntered, setIsEmailEntered] = useState(false);
@@ -91,6 +49,25 @@ export default function CheckoutPage() {
   const [discountPercent, setDiscountPercent] = useState(0);
   const [totalAmount, setTotalAmount] = useState(117);
   const [isCouponApplied, setIsCouponApplied] = useState(false);
+  const [hasAvailableCoupon, setHasAvailableCoupon] = useState(false);
+
+  // Check if any active, unexpired discount coupon exists
+  useEffect(() => {
+    let active = true;
+    fetch("/api/coupon/available", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) {
+          setHasAvailableCoupon(Boolean(data?.hasAvailableCoupon));
+        }
+      })
+      .catch(() => {
+        if (active) setHasAvailableCoupon(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [isUploading, setIsUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
@@ -152,22 +129,9 @@ export default function CheckoutPage() {
         setResendTimer(60);
       } else {
         toast.error(data.message || "Failed to send code.");
-        await sendErrorReport({
-          stage: "send-code",
-          errorMessage: data.message || "Failed to send verification code",
-          userEmail: email,
-          serverResponse: data,
-        });
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+    } catch {
       toast.error("Error sending code. Please try again.");
-      await sendErrorReport({
-        stage: "send-code",
-        errorMessage: `Network/fetch error: ${msg}`,
-        userEmail: email,
-        serverResponse: null,
-      });
     } finally {
       setIsSendingCode(false);
     }
@@ -203,22 +167,9 @@ export default function CheckoutPage() {
         }
       } else {
         toast.error(data.message || "Invalid or expired code.");
-        await sendErrorReport({
-          stage: "verify",
-          errorMessage: data.message || "Invalid or expired verification code",
-          userEmail: email,
-          serverResponse: data,
-        });
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+    } catch {
       toast.error("Verification failed. Please try again.");
-      await sendErrorReport({
-        stage: "verify",
-        errorMessage: `Network/fetch error: ${msg}`,
-        userEmail: email,
-        serverResponse: null,
-      });
     } finally {
       setIsVerifying(false);
     }
@@ -252,26 +203,9 @@ export default function CheckoutPage() {
         toast.success(`Coupon Applied! You saved ${data.discount}%`);
       } else {
         toast.error(data.message || "Invalid or expired coupon code.");
-        await sendErrorReport({
-          stage: "coupon",
-          errorMessage: data.message || "Invalid or expired coupon code",
-          userEmail: email,
-          userName: fullName,
-          couponCode,
-          serverResponse: data,
-        });
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+    } catch {
       toast.error("Server error. Try again later.");
-      await sendErrorReport({
-        stage: "coupon",
-        errorMessage: `Network/fetch error: ${msg}`,
-        userEmail: email,
-        userName: fullName,
-        couponCode,
-        serverResponse: null,
-      });
     } finally {
       setIsApplyingCoupon(false);
     }
@@ -305,29 +239,11 @@ export default function CheckoutPage() {
 
     if (!hasValidExtension) {
       toast.error("Please upload a JPEG, PNG, or PDF file.");
-      await sendErrorReport({
-        stage: "file-upload",
-        errorMessage: `Invalid file extension: "${file.name}"`,
-        userEmail: email,
-        userName: fullName,
-        fileName: file.name,
-        fileSize: file.size,
-        fileMime: file.type,
-      });
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       toast.error("File size should be less than 5MB.");
-      await sendErrorReport({
-        stage: "file-upload",
-        errorMessage: `File too large: ${(file.size / 1024 / 1024).toFixed(2)}MB (limit 5MB)`,
-        userEmail: email,
-        userName: fullName,
-        fileName: file.name,
-        fileSize: file.size,
-        fileMime: file.type,
-      });
       return;
     }
 
@@ -391,36 +307,9 @@ export default function CheckoutPage() {
         toast.success("Your account has been upgraded to PAID status.");
       } else {
         toast.error(data.message || "Failed to process payment");
-        await sendErrorReport({
-          stage: "payment",
-          errorMessage: data.message || "Server rejected payment creation",
-          userEmail: email,
-          userName: fullName,
-          amount: totalAmount,
-          discount: discountPercent,
-          couponCode: isCouponApplied ? couponCode : undefined,
-          fileName: selectedFile.name,
-          fileSize: selectedFile.size,
-          fileMime: correctedMime,
-          serverResponse: data,
-        });
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+    } catch {
       toast.error("Error processing payment. Please try again.");
-      await sendErrorReport({
-        stage: "payment",
-        errorMessage: `Network/fetch error during payment submission: ${msg}`,
-        userEmail: email,
-        userName: fullName,
-        amount: totalAmount,
-        discount: discountPercent,
-        couponCode: isCouponApplied ? couponCode : undefined,
-        fileName: selectedFile?.name,
-        fileSize: selectedFile?.size,
-        fileMime: selectedFile?.type,
-        serverResponse: null,
-      });
     } finally {
       setIsUploading(false);
     }
@@ -526,7 +415,7 @@ export default function CheckoutPage() {
                     </>
                   )}
 
-                  {!isCouponApplied && (
+                  {!isCouponApplied && hasAvailableCoupon && (
                     <div className="flex flex-col space-y-2 md:flex-row md:items-center md:space-y-0 md:space-x-2 mt-2">
                       <span className="text-foreground">Discount:</span>
                       <div className="ml-auto flex items-center gap-2 w-full md:justify-end">

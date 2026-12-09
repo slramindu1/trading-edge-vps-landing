@@ -8,24 +8,27 @@ import {
   CheckCircle2,
   Clock,
   KeyRound,
+  Loader2,
   Lock,
   Mail,
   Play,
   PlayCircle,
   ShieldCheck,
-  Sparkles,
   Target,
   Unlock,
-  Loader2,
 } from "lucide-react";
+import { Wrapper } from "@/components";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import SectionBadge from "@/components/ui/section-badge";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-interface TrainingEpisode {
+interface TrainingChapter {
   id: number;
+  chapterLabel: string;
   title: string;
   duration: string;
   isFreePreview: boolean;
@@ -33,14 +36,15 @@ interface TrainingEpisode {
   takeaways: string[];
 }
 
-const TRAINING_EPISODES: TrainingEpisode[] = [
+const TRAINING_CHAPTERS: TrainingChapter[] = [
   {
     id: 1,
+    chapterLabel: "Introduction Video • Chapter 1",
     title: "Why Most Traders Lose & The Mechanical Edge",
     duration: "14:20",
     isFreePreview: true,
     summary:
-      "Understand why emotional decision-making destroys consistency and how a rules-based mechanical framework removes guesswork from every session.",
+      "Start with the Introduction Video to understand why emotional decision-making destroys consistency and how a rules-based mechanical framework removes guesswork.",
     takeaways: [
       "The 3 traps keeping retail traders stuck in breakeven cycles",
       "How institutional order flow differs from standard retail patterns",
@@ -49,6 +53,7 @@ const TRAINING_EPISODES: TrainingEpisode[] = [
   },
   {
     id: 2,
+    chapterLabel: "Chapter 2",
     title: "Market Structure & High-Probability Liquidity Zones",
     duration: "18:45",
     isFreePreview: false,
@@ -62,6 +67,7 @@ const TRAINING_EPISODES: TrainingEpisode[] = [
   },
   {
     id: 3,
+    chapterLabel: "Chapter 3",
     title: "Precision Entry Triggers & Trade Execution",
     duration: "21:10",
     isFreePreview: false,
@@ -75,6 +81,7 @@ const TRAINING_EPISODES: TrainingEpisode[] = [
   },
   {
     id: 4,
+    chapterLabel: "Chapter 4",
     title: "Risk Management & Scaling Funded Accounts",
     duration: "16:30",
     isFreePreview: false,
@@ -112,7 +119,7 @@ const LEARNING_PILLARS = [
 const STORAGE_KEY = "te_free_training_verified_email";
 
 export default function FreeTrainingPage() {
-  const [selectedEpisodeId, setSelectedEpisodeId] = useState<number>(1);
+  const [selectedChapterId, setSelectedChapterId] = useState<number>(1);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
   // Email + OTP verification state
@@ -125,7 +132,6 @@ export default function FreeTrainingPage() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
 
-  // Restore unlock state for returning visitors
   useEffect(() => {
     try {
       const savedEmail = localStorage.getItem(STORAGE_KEY);
@@ -145,11 +151,11 @@ export default function FreeTrainingPage() {
     return () => clearTimeout(timer);
   }, [resendTimer]);
 
-  const activeEpisode =
-    TRAINING_EPISODES.find((ep) => ep.id === selectedEpisodeId) ||
-    TRAINING_EPISODES[0];
+  const activeChapter =
+    TRAINING_CHAPTERS.find((ch) => ch.id === selectedChapterId) ||
+    TRAINING_CHAPTERS[0];
 
-  const canWatchActiveEpisode = activeEpisode.isFreePreview || isUnlocked;
+  const canWatchActiveChapter = activeChapter.isFreePreview || isUnlocked;
 
   const isValidEmail = (value: string) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -242,222 +248,219 @@ export default function FreeTrainingPage() {
   };
 
   return (
-    <div className="bg-white text-slate-900">
-      <ToastContainer position="top-right" theme="light" />
+    <section className="w-full relative flex flex-col items-center px-4 md:px-0 py-8">
+      <ToastContainer position="top-right" theme="dark" />
 
-      {/* Top Hero Header */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-blue-50/80 via-white to-white pt-10 pb-10 sm:pt-14 sm:pb-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold tracking-wide uppercase mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Free Training Series • 4 Step-by-Step Lessons</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-950 leading-[1.15]">
-              Learn Mechanical Forex Trading{" "}
-              <span className="text-blue-600">Without the Guesswork</span>
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-              Watch Lesson 1 right away, then verify your email with a quick
-              one-time code to unlock the complete 4-part Trading Edge training
-              series for free.
-            </p>
-          </div>
+      {/* Top Hero Intro */}
+      <Wrapper className="pt-4 pb-8 relative">
+        <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-96 h-48 bg-blue-600/20 rounded-full blur-[8rem] -z-10" />
+        <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
+          <SectionBadge title="Free Training Series" />
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white mt-5 tracking-tight">
+            Master Mechanical Forex Trading{" "}
+            <span className="text-blue-400">Step-by-Step</span>
+          </h1>
+          <p className="text-muted-foreground mt-4 text-sm sm:text-base max-w-2xl">
+            Watch the Introduction Video on the left, then verify your email
+            with a quick 6-digit OTP to unlock all chapters of the Trading Edge
+            Free Training Series.
+          </p>
         </div>
-      </section>
+      </Wrapper>
 
-      {/* Main Split Course Layout: Video Player Left + Lead Capture & Episode List Right */}
-      <section className="max-w-7xl mx-auto px-4 py-8 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: Video Player + Episode Details */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Video Player / Preview Container */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-950 overflow-hidden shadow-xl shadow-blue-950/5">
-              <div className="relative aspect-video w-full flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950">
-                {canWatchActiveEpisode ? (
+      {/* Main Split Layout: Left Introduction Video + Right OTP Unlock & Chapters Curriculum */}
+      <Wrapper className="py-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* LEFT COLUMN: Introduction Video Player & Chapter Overview */}
+          <div className="lg:col-span-7 space-y-5">
+            <Card className="overflow-hidden border-white/15 bg-card shadow-xl shadow-blue-950/20">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-black/40">
+                <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                  {activeChapter.chapterLabel}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-white/80">
+                  <Clock className="w-3.5 h-3.5 text-blue-400" />
+                  {activeChapter.duration}
+                </span>
+              </div>
+
+              <div className="relative aspect-video w-full flex items-center justify-center bg-gradient-to-br from-black via-slate-950 to-blue-950/60">
+                {canWatchActiveChapter ? (
                   isPlayingPreview ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white bg-gradient-to-br from-slate-900 via-blue-950/90 to-slate-950">
-                      <div className="w-16 h-16 rounded-full bg-blue-600/20 border border-blue-400/40 flex items-center justify-center mb-4">
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                      <div className="w-16 h-16 rounded-full bg-blue-600/20 border border-blue-400/50 flex items-center justify-center mb-4">
                         <PlayCircle className="w-9 h-9 text-blue-400" />
                       </div>
-                      <span className="text-xs font-semibold uppercase tracking-wider text-blue-300 mb-2">
-                        Now Playing • Episode {activeEpisode.id}
+                      <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1.5">
+                        Now Playing • {activeChapter.chapterLabel}
                       </span>
-                      <h3 className="text-lg sm:text-xl font-bold max-w-lg">
-                        {activeEpisode.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-300 mt-2 max-w-md">
-                        Duration: {activeEpisode.duration} • Trading Edge Free
-                        Training Series
+                      <h2 className="text-lg sm:text-xl font-semibold text-white max-w-lg">
+                        {activeChapter.title}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
+                        {activeChapter.duration} • Trading Edge Free Training
                       </p>
                       <button
                         type="button"
                         onClick={() => setIsPlayingPreview(false)}
-                        className="mt-5 text-xs text-slate-300 hover:text-white underline cursor-pointer"
+                        className="mt-5 text-xs text-white/75 hover:text-white underline cursor-pointer"
                       >
-                        Show Lesson Cover
+                        Back to Chapter Cover
                       </button>
                     </div>
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/20 border border-blue-400/30 text-blue-300 text-xs font-medium mb-4">
-                        <Unlock className="w-3.5 h-3.5" />
-                        {activeEpisode.isFreePreview
-                          ? "Free Preview Ready"
-                          : "Unlocked Lesson"}
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-xs font-medium mb-4">
+                        <Unlock className="w-3.5 h-3.5 text-blue-400" />
+                        {activeChapter.isFreePreview
+                          ? "Introduction Video • Free Preview"
+                          : "Chapter Unlocked"}
                       </span>
-                      <h3 className="text-xl sm:text-2xl font-bold max-w-lg mb-2">
-                        Episode {activeEpisode.id}: {activeEpisode.title}
-                      </h3>
-                      <p className="text-sm text-slate-300 mb-6">
-                        {activeEpisode.duration} • HD Video Training
+                      <h2 className="text-xl sm:text-2xl font-semibold text-white max-w-lg mb-2">
+                        {activeChapter.title}
+                      </h2>
+                      <p className="text-sm text-muted-foreground mb-6">
+                        {activeChapter.duration} • HD Training Video
                       </p>
                       <Button
                         type="button"
                         onClick={() => setIsPlayingPreview(true)}
-                        className="rounded-full bg-blue-600 hover:bg-blue-500 text-white px-7 h-12 text-sm font-semibold shadow-lg shadow-blue-600/30 cursor-pointer"
+                        className="bg-white text-slate-950 hover:bg-neutral-200 font-semibold px-6 h-11 cursor-pointer"
                       >
-                        <Play className="w-4 h-4 mr-2 fill-white" />
-                        Watch Episode {activeEpisode.id}
+                        <Play className="w-4 h-4 mr-2 fill-slate-950" />
+                        Play {activeChapter.id === 1 ? "Introduction Video" : `Chapter ${activeChapter.id}`}
                       </Button>
                     </div>
                   )
                 ) : (
-                  /* Locked Overlay for Episodes 2-4 before OTP verification */
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white bg-slate-950/90 backdrop-blur-sm">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-black/80">
                     <div className="w-14 h-14 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-4">
                       <Lock className="w-6 h-6 text-blue-400" />
                     </div>
                     <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1.5">
-                      Episode {activeEpisode.id} Locked
+                      {activeChapter.chapterLabel} Locked
                     </span>
-                    <h3 className="text-lg sm:text-xl font-bold max-w-md mb-2">
-                      {activeEpisode.title}
-                    </h3>
-                    <p className="text-sm text-slate-300 max-w-md mb-5">
-                      Verify your email with a 6-digit OTP in the access panel
-                      to unlock all 4 episodes immediately.
+                    <h2 className="text-lg sm:text-xl font-semibold text-white max-w-md mb-2">
+                      {activeChapter.title}
+                    </h2>
+                    <p className="text-sm text-muted-foreground max-w-md mb-5">
+                      Verify your email with a 6-digit OTP on the right to unlock
+                      all chapters immediately.
                     </p>
                     <a
                       href="#unlock-panel"
-                      className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 text-sm font-semibold transition-colors"
+                      className="inline-flex items-center gap-2 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 text-sm font-medium transition-colors"
                     >
                       <KeyRound className="w-4 h-4" />
-                      Unlock Free Access
+                      Unlock Chapters
                     </a>
                   </div>
                 )}
               </div>
-            </div>
+            </Card>
 
-            {/* Active Episode Overview & Key Takeaways */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-4">
+            {/* Active Chapter Overview */}
+            <Card className="p-5 sm:p-6 border-border bg-card space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold">
-                    Episode {activeEpisode.id} of {TRAINING_EPISODES.length}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">
-                    <Clock className="w-3.5 h-3.5 text-blue-600" />
-                    {activeEpisode.duration}
-                  </span>
-                </div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                  {activeChapter.chapterLabel}
+                </span>
                 <span
-                  className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                    canWatchActiveEpisode
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-amber-50 text-amber-700 border border-amber-200"
+                  className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md border ${
+                    canWatchActiveChapter
+                      ? "bg-blue-500/10 text-blue-300 border-blue-500/30"
+                      : "bg-white/5 text-white/80 border-white/15"
                   }`}
                 >
-                  {canWatchActiveEpisode ? (
+                  {canWatchActiveChapter ? (
                     <>
-                      <Unlock className="w-3 h-3" /> Available
+                      <Unlock className="w-3 h-3" /> Available Now
                     </>
                   ) : (
                     <>
-                      <Lock className="w-3 h-3" /> Email Verification Required
+                      <Lock className="w-3 h-3" /> OTP Required
                     </>
                   )}
                 </span>
               </div>
 
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-950">
-                  {activeEpisode.title}
-                </h2>
-                <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
-                  {activeEpisode.summary}
+                <h3 className="text-xl font-semibold text-white">
+                  {activeChapter.title}
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                  {activeChapter.summary}
                 </p>
               </div>
 
-              <div className="pt-2 border-t border-slate-200">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-                  Key Takeaways in This Lesson
+              <div className="pt-3 border-t border-border">
+                <p className="text-xs font-semibold uppercase tracking-wider text-white/70 mb-2.5">
+                  Chapter Takeaways
                 </p>
                 <ul className="space-y-2">
-                  {activeEpisode.takeaways.map((point) => (
+                  {activeChapter.takeaways.map((point) => (
                     <li
                       key={point}
-                      className="flex items-start gap-2.5 text-sm text-slate-700"
+                      className="flex items-start gap-2.5 text-sm text-white/90"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                       <span>{point}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            </div>
+            </Card>
           </div>
 
-          {/* RIGHT COLUMN: Email + OTP Verification Card + Episode Selector */}
+          {/* RIGHT COLUMN: Email + OTP Verification & Chapters Curriculum */}
           <div className="lg:col-span-5 space-y-6">
-            {/* Lead Capture / OTP Verification Card */}
-            <div
+            {/* Email + OTP Unlock Card */}
+            <Card
               id="unlock-panel"
-              className="rounded-2xl border border-blue-200 bg-white p-6 shadow-lg shadow-blue-600/5"
+              className="p-5 sm:p-6 border-blue-500/40 bg-card shadow-lg shadow-blue-950/20"
             >
               {isUnlocked ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                    <div className="w-10 h-10 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-slate-950">
+                      <h3 className="text-base font-semibold text-white">
                         Full Training Series Unlocked
                       </h3>
-                      <p className="text-xs text-slate-600 mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         Verified for{" "}
-                        <span className="font-semibold text-slate-900">
+                        <span className="text-white font-medium">
                           {verifiedEmail}
                         </span>
                       </p>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-600">
-                    All 4 episodes are now unlocked. Select any lesson below to
-                    start watching.
+                  <p className="text-sm text-muted-foreground">
+                    All chapters are unlocked. Select any chapter below to
+                    watch.
                   </p>
                   <button
                     type="button"
                     onClick={handleResetAccess}
-                    className="text-xs font-medium text-blue-600 hover:underline cursor-pointer"
+                    className="text-xs font-medium text-blue-400 hover:underline cursor-pointer"
                   >
                     Use a different email address
                   </button>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0">
                       <Mail className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-slate-950">
-                        Unlock All 4 Free Lessons
+                      <h3 className="text-base font-semibold text-white">
+                        Unlock All Training Chapters
                       </h3>
-                      <p className="text-xs text-slate-500">
-                        Instant access via 6-digit email OTP
+                      <p className="text-xs text-muted-foreground">
+                        Verify your email via 6-digit OTP
                       </p>
                     </div>
                   </div>
@@ -467,7 +470,7 @@ export default function FreeTrainingPage() {
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="ft-email"
-                          className="text-xs font-semibold text-slate-700"
+                          className="text-xs font-medium text-white/90"
                         >
                           Email Address
                         </Label>
@@ -477,14 +480,14 @@ export default function FreeTrainingPage() {
                           placeholder="you@example.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-blue-600"
+                          className="bg-background border-border text-white placeholder:text-muted-foreground"
                           required
                         />
                       </div>
                       <Button
                         type="submit"
                         disabled={isSendingCode}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold h-10 rounded-lg cursor-pointer"
+                        className="w-full bg-white text-slate-950 hover:bg-neutral-200 font-semibold cursor-pointer"
                       >
                         {isSendingCode ? (
                           <>
@@ -501,9 +504,9 @@ export default function FreeTrainingPage() {
                     </form>
                   ) : (
                     <form onSubmit={handleVerifyCode} className="space-y-3">
-                      <div className="rounded-lg bg-blue-50 border border-blue-100 px-3 py-2 text-xs text-blue-800 flex items-center justify-between gap-2">
+                      <div className="rounded-md bg-blue-500/10 border border-blue-500/30 px-3 py-2 text-xs text-blue-200 flex items-center justify-between gap-2">
                         <span className="truncate">
-                          Code sent to <strong>{email}</strong>
+                          Code sent to <strong className="text-white">{email}</strong>
                         </span>
                         <button
                           type="button"
@@ -511,7 +514,7 @@ export default function FreeTrainingPage() {
                             setIsCodeSent(false);
                             setPin("");
                           }}
-                          className="text-blue-700 font-semibold hover:underline shrink-0 cursor-pointer"
+                          className="text-blue-400 font-semibold hover:underline shrink-0 cursor-pointer"
                         >
                           Change
                         </button>
@@ -520,7 +523,7 @@ export default function FreeTrainingPage() {
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="ft-otp"
-                          className="text-xs font-semibold text-slate-700"
+                          className="text-xs font-medium text-white/90"
                         >
                           6-Digit Verification Code
                         </Label>
@@ -534,7 +537,7 @@ export default function FreeTrainingPage() {
                           onChange={(e) =>
                             setPin(e.target.value.replace(/\D/g, ""))
                           }
-                          className="bg-slate-50 border-slate-200 text-slate-900 tracking-widest text-center font-semibold placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400 focus-visible:ring-blue-600"
+                          className="bg-background border-border text-white tracking-widest text-center font-semibold placeholder:tracking-normal placeholder:font-normal"
                           required
                         />
                       </div>
@@ -542,7 +545,7 @@ export default function FreeTrainingPage() {
                       <Button
                         type="submit"
                         disabled={isVerifying || pin.length !== 6}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold h-10 rounded-lg cursor-pointer"
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
                       >
                         {isVerifying ? (
                           <>
@@ -552,7 +555,7 @@ export default function FreeTrainingPage() {
                         ) : (
                           <>
                             <Unlock className="w-4 h-4 mr-2" />
-                            Verify & Unlock Series
+                            Verify &amp; Unlock Chapters
                           </>
                         )}
                       </Button>
@@ -562,7 +565,7 @@ export default function FreeTrainingPage() {
                           type="button"
                           disabled={resendTimer > 0 || isSendingCode}
                           onClick={() => handleSendCode()}
-                          className="text-xs text-slate-600 hover:text-blue-600 disabled:opacity-50 cursor-pointer"
+                          className="text-xs text-muted-foreground hover:text-white disabled:opacity-50 cursor-pointer"
                         >
                           {resendTimer > 0
                             ? `Resend code in ${resendTimer}s`
@@ -573,50 +576,50 @@ export default function FreeTrainingPage() {
                   )}
                 </div>
               )}
-            </div>
+            </Card>
 
-            {/* Episode Selector List */}
-            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-              <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            {/* Training Series Curriculum — Chapter Names Listed Clearly */}
+            <Card className="overflow-hidden border-border bg-card">
+              <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-black/30">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-950">
+                  <h3 className="text-sm font-semibold text-white">
                     Training Series Curriculum
                   </h3>
-                  <p className="text-xs text-slate-500">
-                    4 Episodes • 70 mins total
+                  <p className="text-xs text-muted-foreground">
+                    4 Chapters • 70 mins total
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-semibold text-white bg-blue-600/20 border border-blue-500/40 px-2.5 py-0.5 rounded-md">
                   {isUnlocked ? "4/4 Unlocked" : "1/4 Free"}
                 </span>
               </div>
 
-              <div className="divide-y divide-slate-100">
-                {TRAINING_EPISODES.map((ep) => {
-                  const isSelected = ep.id === activeEpisode.id;
-                  const unlocked = ep.isFreePreview || isUnlocked;
+              <div className="divide-y divide-border">
+                {TRAINING_CHAPTERS.map((chapter) => {
+                  const isSelected = chapter.id === activeChapter.id;
+                  const unlocked = chapter.isFreePreview || isUnlocked;
 
                   return (
                     <button
-                      key={ep.id}
+                      key={chapter.id}
                       type="button"
                       onClick={() => {
-                        setSelectedEpisodeId(ep.id);
+                        setSelectedChapterId(chapter.id);
                         setIsPlayingPreview(false);
                       }}
                       className={`w-full text-left px-5 py-4 flex items-start gap-3.5 transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-blue-50/80 border-l-4 border-l-blue-600"
-                          : "hover:bg-slate-50"
+                          ? "bg-blue-600/15 border-l-4 border-l-blue-500"
+                          : "hover:bg-white/[0.03]"
                       }`}
                     >
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold border ${
                           isSelected
-                            ? "bg-blue-600 text-white"
+                            ? "bg-blue-600 text-white border-blue-500"
                             : unlocked
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-white/10 text-white border-white/20"
+                            : "bg-background text-muted-foreground border-border"
                         }`}
                       >
                         {unlocked ? (
@@ -628,18 +631,18 @@ export default function FreeTrainingPage() {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600">
-                            Episode {ep.id}
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+                            {chapter.chapterLabel}
                           </span>
-                          <span className="text-[11px] text-slate-500">
-                            {ep.duration}
+                          <span className="text-[11px] text-muted-foreground">
+                            {chapter.duration}
                           </span>
                         </div>
-                        <p className="text-sm font-semibold text-slate-900 mt-0.5 leading-snug">
-                          {ep.title}
+                        <p className="text-sm font-medium text-white mt-0.5 leading-snug">
+                          {chapter.title}
                         </p>
-                        <span className="inline-block mt-1 text-[11px] font-medium text-slate-500">
-                          {ep.isFreePreview
+                        <span className="inline-block mt-1 text-[11px] text-muted-foreground">
+                          {chapter.isFreePreview
                             ? "Free Preview"
                             : isUnlocked
                             ? "Unlocked"
@@ -650,86 +653,81 @@ export default function FreeTrainingPage() {
                   );
                 })}
               </div>
-            </div>
+            </Card>
           </div>
         </div>
-      </section>
+      </Wrapper>
 
-      {/* Structured Training Sections */}
-      <section className="border-t border-slate-200 bg-slate-50/70 py-14 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-              Inside The Free Series
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 mt-2">
-              What You Will Master
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Designed for both beginners and traders looking for a structured,
-              repeatable edge in the Forex market.
-            </p>
-          </div>
+      {/* Structured Training Pillars */}
+      <Wrapper className="py-12 relative">
+        <div className="max-w-md mx-auto text-center mb-10">
+          <SectionBadge title="Curriculum Focus" />
+          <h2 className="text-2xl lg:text-3xl font-semibold text-white mt-5">
+            What You Will Master
+          </h2>
+          <p className="text-muted-foreground mt-3 text-sm sm:text-base">
+            Built to take you from uncertain entries to structured, repeatable
+            execution.
+          </p>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {LEARNING_PILLARS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition-all"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 mb-4">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-950">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {LEARNING_PILLARS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Card
+                key={item.title}
+                className="p-6 border-border bg-card hover:border-blue-500/40 transition-colors"
+              >
+                <div className="w-10 h-10 rounded-lg bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4">
+                  <Icon className="w-5 h-5" />
                 </div>
-              );
-            })}
-          </div>
+                <h3 className="text-lg font-semibold text-white">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                  {item.description}
+                </p>
+              </Card>
+            );
+          })}
         </div>
-      </section>
+      </Wrapper>
 
       {/* Call-to-Action Block */}
-      <section className="py-14 px-4 bg-white">
-        <div className="max-w-5xl mx-auto rounded-3xl bg-gradient-to-br from-blue-600 to-blue-700 p-8 sm:p-12 text-white shadow-xl shadow-blue-600/20">
+      <Wrapper className="py-10 pb-16">
+        <Card className="p-8 sm:p-10 border-blue-500/40 bg-gradient-to-br from-blue-950/60 via-card to-black">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="max-w-xl">
-              <span className="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider mb-3">
-                Ready for the Next Step?
+              <span className="inline-block px-3 py-1 rounded-md bg-white/10 border border-white/20 text-white text-xs font-semibold uppercase tracking-wider mb-3">
+                Ready for Full Mentorship?
               </span>
-              <h2 className="text-2xl sm:text-3xl font-bold leading-tight">
-                Join the Complete Trading Edge Mentorship
+              <h2 className="text-2xl sm:text-3xl font-semibold text-white">
+                Join the Complete Trading Edge Program
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-blue-100">
-                Get full access to 180+ training videos, Trading Edge Flix,
-                daily market outlooks, live Q&amp;A sessions, and our private
-                community.
+              <p className="mt-2 text-sm sm:text-base text-muted-foreground">
+                Unlock 180+ training videos, Trading Edge Flix, daily market
+                outlooks, live Q&amp;A calls, and our private trading community.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href="/checkout"
-                className="inline-flex items-center gap-2 rounded-full bg-white text-blue-700 hover:bg-blue-50 px-6 py-3 text-sm font-bold transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 rounded-md bg-white text-slate-950 hover:bg-neutral-200 px-5 py-2.5 text-sm font-semibold transition-colors"
               >
-                Get Full Access
+                Get Started
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/#pricing"
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-white px-5 py-3 text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 rounded-md border border-white/20 bg-white/5 hover:bg-white/10 text-white px-5 py-2.5 text-sm font-medium transition-colors"
               >
                 View Pricing
               </Link>
             </div>
           </div>
-        </div>
-      </section>
-    </div>
+        </Card>
+      </Wrapper>
+    </section>
   );
 }

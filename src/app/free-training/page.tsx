@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
   CheckCircle2,
+  ChevronRight,
   Clock,
   KeyRound,
   Loader2,
@@ -256,41 +258,83 @@ export default function FreeTrainingPage() {
     <section className="w-full relative flex flex-col items-center px-4 md:px-0 py-8 overflow-x-clip">
       <ToastContainer position="top-right" theme="dark" />
 
-      {/* Subtle architectural dot backdrop + single clean top ambient glow */}
+      {/* Subtle Trading Edge architectural grid backdrop + single clean top ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,#000_65%,transparent_100%)] opacity-60 -z-20"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[linear-gradient(to_right,#161616_1px,transparent_1px),linear-gradient(to_bottom,#161616_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_110%)] -z-20"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-72 bg-blue-600/20 rounded-full blur-[110px] -z-10"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-72 bg-blue-600/20 rounded-full blur-[110px] -z-10"
       />
 
       {/* Top Hero Intro */}
-      <Wrapper className="pt-4 pb-10 relative">
-        <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
-          <SectionBadge title="Free Training Series" />
-          <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight mt-6 leading-[1.12] bg-gradient-to-b from-white via-white to-blue-100 bg-clip-text text-transparent">
+      <Wrapper className="pt-6 pb-12 relative">
+        <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
+          <a
+            href="#unlock-panel"
+            className="group relative grid overflow-hidden rounded-full px-4 py-1 shadow-[0_1000px_0_0_hsl(0_0%_20%)_inset] transition-colors duration-200"
+          >
+            <span>
+              <span className="spark mask-gradient absolute inset-0 h-[100%] w-[100%] animate-flip overflow-hidden rounded-full [mask:linear-gradient(white,_transparent_50%)] before:absolute before:aspect-square before:w-[200%] before:rotate-[-90deg] before:animate-rotate before:bg-[conic-gradient(from_0deg,transparent_0_340deg,white_360deg)] before:content-[''] before:[inset:0_auto_auto_50%] before:[translate:-50%_-15%]" />
+            </span>
+            <span className="backdrop absolute inset-[1px] rounded-full bg-neutral-950 transition-colors duration-200 group-hover:bg-neutral-900" />
+            <span className="h-full w-full blur-md absolute bottom-0 inset-x-0 bg-gradient-to-tr from-primary/40" />
+            <span className="z-10 py-0.5 text-sm text-neutral-100 flex items-center justify-center gap-1.5">
+              <Image
+                src="/icons/sparkles-dark.svg"
+                alt="✨"
+                width={16}
+                height={16}
+                className="w-4 h-4"
+              />
+              Free Training Series
+              <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </a>
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight mt-7 leading-[1.1] bg-gradient-to-b from-white via-white to-neutral-300 bg-clip-text text-transparent">
             Master Mechanical Forex Trading{" "}
             <span className="bg-gradient-to-r from-blue-400 via-blue-500 to-sky-300 bg-clip-text text-transparent">
               Step-by-Step
             </span>
           </h1>
-          <p className="text-muted-foreground mt-4 text-sm sm:text-base max-w-2xl leading-relaxed">
+
+          <p className="text-foreground/75 mt-5 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed">
             Watch the Introduction Video on the left, then verify your email
-            with a quick 6-digit OTP to unlock all chapters of the Trading Edge
-            Free Training Series.
+            with a quick 6-digit OTP to unlock the complete Trading Edge Free
+            Training Series.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-6 text-xs text-white/80">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10">
-              <PlayCircle className="w-3.5 h-3.5 text-blue-400" />4 HD Chapters
+          {/* Hero Action Bar */}
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
+            <a
+              href="#training-player"
+              onClick={() => setIsPlayingPreview(true)}
+              className="inline-flex items-center gap-2 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              Watch Introduction Video
+            </a>
+            <a
+              href="#unlock-panel"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] text-white px-6 py-2.5 text-sm font-medium backdrop-blur-md transition-colors"
+            >
+              <KeyRound className="w-4 h-4 text-blue-400" />
+              Unlock With Email OTP
+            </a>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-7 pt-6 border-t border-white/10 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <PlayCircle className="w-3.5 h-3.5 text-blue-400" />
+              4 HD Training Lessons
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10">
+            <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-blue-400" />
               70+ Minutes Total
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-200">
+            <span className="inline-flex items-center gap-1.5 text-blue-300">
               <Sparkles className="w-3.5 h-3.5 text-blue-400" />
               100% Free Access
             </span>
@@ -298,8 +342,8 @@ export default function FreeTrainingPage() {
         </div>
       </Wrapper>
 
-      {/* Main Split Layout: Left Introduction Video + Right OTP Unlock & Chapters Curriculum */}
-      <Wrapper className="py-4 relative">
+      {/* Main Split Layout: Left Introduction Video + Right OTP Unlock & Included With Free Access */}
+      <Wrapper id="training-player" className="py-4 relative scroll-mt-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: Introduction Video Player & Chapter Overview */}
           <div className="lg:col-span-7 space-y-5">

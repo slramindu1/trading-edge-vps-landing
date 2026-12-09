@@ -14,14 +14,10 @@ export default function FreeTrainingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center w-full min-h-screen bg-white text-slate-900">
-      <div className="w-full bg-background text-foreground sticky top-0 z-50">
-        <Navbar />
-      </div>
-      <main className="w-full flex-1 bg-white text-slate-900">{children}</main>
-      <div className="w-full bg-background text-foreground">
-        <Footer />
-      </div>
+    <div className="flex flex-col items-center w-full">
+      <Navbar />
+      {children}
+      <Footer />
     </div>
   );
 }

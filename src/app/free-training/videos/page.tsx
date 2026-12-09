@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -43,19 +43,30 @@ const TOKEN_STORAGE_KEY = "te_free_training_access_token";
 const EMAIL_STORAGE_KEY = "te_free_training_verified_email";
 
 function VideoGalleryContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const urlToken = searchParams.get("token")?.trim() || "";
   const urlEmail = searchParams.get("email")?.trim() || "";
 
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
-  const [denyReason, setDenyReason] = useState<string | null>(null);
   const [viewer, setViewer] = useState<ViewerInfo | null>(null);
   const [videos, setVideos] = useState<GalleryVideo[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
+
+    function clearAndRedirect() {
+      try {
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        localStorage.removeItem(EMAIL_STORAGE_KEY);
+        localStorage.removeItem("te_free_training_verified_name");
+      } catch {
+        // Ignore storage issues
+      }
+      router.replace("/free-training");
+    }
 
     async function loadGallery() {
       setLoading(true);
@@ -72,10 +83,7 @@ function VideoGalleryContent() {
       }
 
       if (!tokenToUse && !emailToUse) {
-        if (active) {
-          setAuthorized(false);
-          setLoading(false);
-        }
+        if (active) clearAndRedirect();
         return;
       }
 
@@ -103,22 +111,12 @@ function VideoGalleryContent() {
           } catch {
             // Ignore storage issues
           }
+          setLoading(false);
         } else {
-          setAuthorized(false);
-          setDenyReason(data.reason || null);
-          if (data.reason === "reverify" || data.reason === "not_found" || data.reason === "blocked") {
-            try {
-              localStorage.removeItem(TOKEN_STORAGE_KEY);
-              localStorage.removeItem(EMAIL_STORAGE_KEY);
-            } catch {
-              // Ignore storage issues
-            }
-          }
+          clearAndRedirect();
         }
       } catch {
-        if (active) setAuthorized(false);
-      } finally {
-        if (active) setLoading(false);
+        if (active) clearAndRedirect();
       }
     }
 
@@ -126,7 +124,7 @@ function VideoGalleryContent() {
     return () => {
       active = false;
     };
-  }, [urlToken, urlEmail]);
+  }, [urlToken, urlEmail, router]);
 
   const activeVideo = videos[activeIndex] || null;
 
@@ -135,46 +133,15 @@ function VideoGalleryContent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if (loading) {
+  if (loading || !authorized) {
     return (
       <section className="w-full min-h-[70vh] flex flex-col items-center justify-center bg-white text-slate-900 px-4">
         <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
         <p className="text-sm font-medium text-slate-600">
-          Loading your Free Training Video Gallery...
+          {loading
+            ? "Loading your Free Training Video Gallery..."
+            : "Redirecting to Free Training..."}
         </p>
-      </section>
-    );
-  }
-
-  if (!authorized) {
-    return (
-      <section className="w-full min-h-[70vh] flex items-center justify-center bg-white text-slate-900 px-4 py-16">
-        <Card className="max-w-md w-full p-8 text-center border-slate-200 bg-white shadow-xl shadow-slate-200/70 space-y-4">
-          <div className="w-14 h-14 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mx-auto">
-            <Lock className="w-6 h-6" />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-950">
-            {denyReason === "blocked"
-              ? "Access Restricted"
-              : denyReason === "reverify"
-              ? "Re-verification Required"
-              : "Access Link Required"}
-          </h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            {denyReason === "blocked"
-              ? "Your access to the Free Training Video Gallery has been restricted by the administrator."
-              : denyReason === "reverify"
-              ? "Please re-verify your email address on the Free Training page to continue watching."
-              : "Enter your name and email on the Free Training page to receive your instant access link to the full Video Gallery."}
-          </p>
-          <Link
-            href="/free-training"
-            className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 text-sm transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Go to Free Training Access
-          </Link>
-        </Card>
       </section>
     );
   }

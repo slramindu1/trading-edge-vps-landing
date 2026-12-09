@@ -634,88 +634,63 @@ export default function FreeTrainingPage() {
               )}
             </Card>
 
-            {/* Training Series Curriculum — Chapter Names Listed Clearly */}
+            {/* Right-Column Replacement Card: What's Included in Free Access */}
             <Card className="overflow-hidden border-white/10 bg-card/80 backdrop-blur-md">
-              <div className="px-5 py-4 border-b border-white/10 bg-black/30 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">
-                      Training Series Curriculum
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      4 Chapters • 70 mins total
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold text-blue-300 bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 rounded-full">
-                    {isUnlocked ? "4/4 Unlocked" : "1/4 Free"}
-                  </span>
+              <div className="px-5 py-4 border-b border-white/10 bg-black/30 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-semibold text-white">
+                    Included With Free Access
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Everything unlocked after email verification
+                  </p>
                 </div>
-
-                {/* Subtle progress indicator */}
-                <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all duration-500"
-                    style={{ width: isUnlocked ? "100%" : "25%" }}
-                  />
-                </div>
+                <span className="text-xs font-semibold text-blue-300 bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 rounded-full">
+                  {isUnlocked ? "Unlocked" : "Free"}
+                </span>
               </div>
 
-              <div className="divide-y divide-white/5">
-                {TRAINING_CHAPTERS.map((chapter) => {
-                  const isSelected = chapter.id === activeChapter.id;
-                  const unlocked = chapter.isFreePreview || isUnlocked;
-
+              <div className="p-5 space-y-3">
+                {[
+                  {
+                    icon: PlayCircle,
+                    title: "Mechanical Trading Framework",
+                    desc: "Learn the exact rules-based approach used to remove emotional guesswork.",
+                  },
+                  {
+                    icon: BarChart3,
+                    title: "Live Chart Breakdowns",
+                    desc: "Real market structure, liquidity sweeps, and execution examples.",
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: "Risk & Prop-Firm Rules",
+                    desc: "Position sizing and drawdown protection built for consistent payouts.",
+                  },
+                  {
+                    icon: Sparkles,
+                    title: "Instant Lifetime Replay",
+                    desc: "Revisit the full free training anytime using your verified email.",
+                  },
+                ].map((benefit) => {
+                  const BenefitIcon = benefit.icon;
                   return (
-                    <button
-                      key={chapter.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedChapterId(chapter.id);
-                        setIsPlayingPreview(false);
-                      }}
-                      className={`w-full text-left px-5 py-4 flex items-start gap-3.5 transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-blue-600/15 border-l-4 border-l-blue-500"
-                          : "hover:bg-white/[0.03]"
-                      }`}
+                    <div
+                      key={benefit.title}
+                      className="flex items-start gap-3 rounded-xl bg-white/[0.03] border border-white/5 p-3"
                     >
-                      <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold border transition-colors ${
-                          isSelected
-                            ? "bg-blue-600 text-white border-blue-500 shadow-sm shadow-blue-600/40"
-                            : unlocked
-                            ? "bg-blue-500/15 text-blue-400 border-blue-500/30"
-                            : "bg-white/[0.03] text-muted-foreground border-white/10"
-                        }`}
-                      >
-                        {unlocked ? (
-                          <Play className="w-3.5 h-3.5 fill-current" />
-                        ) : (
-                          <Lock className="w-3.5 h-3.5" />
-                        )}
+                      <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 mt-0.5">
+                        <BenefitIcon className="w-4 h-4" />
                       </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-400">
-                            {chapter.chapterLabel}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground">
-                            {chapter.duration}
-                          </span>
-                        </div>
-                        <p className="text-sm font-medium text-white mt-0.5 leading-snug">
-                          {chapter.title}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-white">
+                          {benefit.title}
                         </p>
-                        <span className="inline-block mt-1 text-[11px] text-muted-foreground">
-                          {chapter.isFreePreview
-                            ? "Free Preview"
-                            : isUnlocked
-                            ? "Unlocked"
-                            : "Verify email to unlock"}
-                        </span>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                          {benefit.desc}
+                        </p>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>

@@ -253,8 +253,7 @@ export default function FreeTrainingPage() {
 
       {/* Top Hero Intro */}
       <Wrapper className="pt-4 pb-8 relative">
-        <div className="hidden md:block absolute -top-1/4 -left-1/3 w-72 h-72 bg-indigo-500 rounded-full blur-[10rem] -z-10" />
-        <div className="hidden md:block absolute top-0 -right-1/3 w-72 h-72 bg-blue-500 rounded-full blur-[10rem] -z-10" />
+        <div className="hidden md:block absolute -top-20 right-0 w-72 h-72 bg-blue-500/30 rounded-full blur-[10rem] -z-10" />
 
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
           <SectionBadge title="Free Training Series" />
@@ -272,8 +271,6 @@ export default function FreeTrainingPage() {
 
       {/* Main Split Layout: Left Introduction Video + Right OTP Unlock & Chapters Curriculum */}
       <Wrapper className="py-4 relative">
-        <div className="hidden md:block absolute bottom-0 -left-1/3 w-72 h-72 bg-indigo-600 rounded-full blur-[10rem] -z-10" />
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: Introduction Video Player & Chapter Overview */}
           <div className="lg:col-span-7 space-y-5">
@@ -668,7 +665,6 @@ export default function FreeTrainingPage() {
 
       {/* Structured Training Pillars */}
       <Wrapper className="py-12 relative">
-        <div className="hidden md:block absolute top-0 -right-1/3 w-72 h-72 bg-blue-500 rounded-full blur-[10rem] -z-10" />
         <div className="max-w-md mx-auto text-center mb-10">
           <SectionBadge title="Curriculum Focus" />
           <h2 className="text-2xl lg:text-3xl font-semibold text-white mt-6">
@@ -705,7 +701,6 @@ export default function FreeTrainingPage() {
 
       {/* Call-to-Action Block */}
       <Wrapper className="py-10 pb-16 relative">
-        <div className="hidden md:block absolute top-0 -left-1/3 w-72 h-72 bg-blue-500 rounded-full blur-[10rem] -z-10" />
         <Card className="p-8 sm:p-10 border-2 border-primary/50 bg-card">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="max-w-xl">

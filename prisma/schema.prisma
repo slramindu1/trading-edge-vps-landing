@@ -190,3 +190,37 @@ model LessonProgress{
 
   @@unique([userId,LessonId])
 }
+
+model SystemSetting {
+  id                   String  @id @default("global")
+  emailSecurityEnabled Boolean @default(true)
+  freeTrainingEnabled  Boolean @default(true)
+}
+
+model FreeTrainingVideo {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  videoUrl     String
+  thumbnailUrl String?
+  duration     String?
+  position     Int      @default(0)
+  isPublished  Boolean  @default(true)
+  isIntro      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("free_training_videos")
+}
+
+model FreeTrainingAccess {
+  id        String   @id @default(cuid())
+  email     String
+  firstName String?
+  lastName  String?
+  token     String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@map("free_training_access")
+}

@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BarChart3,
   CheckCircle2,
   Clock,
-  KeyRound,
   Loader2,
   Lock,
   Mail,
@@ -20,6 +20,7 @@ import {
   User,
 } from "lucide-react";
 import { Wrapper } from "@/components";
+import { FreeTrainingVideoPlayer } from "@/components/free-training/video-player";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -124,9 +125,20 @@ const LEARNING_PILLARS = [
 const STORAGE_KEY = "te_free_training_verified_email";
 const STORAGE_NAME_KEY = "te_free_training_verified_name";
 
+interface IntroVideoData {
+  id: string;
+  title: string;
+  description: string | null;
+  videoUrl: string;
+  thumbnailUrl: string | null;
+  duration: string | null;
+}
+
 export default function FreeTrainingPage() {
+  const router = useRouter();
   const [selectedChapterId] = useState<number>(1);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
+  const [introVideo, setIntroVideo] = useState<IntroVideoData | null>(null);
 
   // Email + OTP verification state
   const [firstName, setFirstName] = useState("");
@@ -142,6 +154,17 @@ export default function FreeTrainingPage() {
   const [resendTimer, setResendTimer] = useState(0);
 
   useEffect(() => {
+    fetch("/api/free-training/videos?introOnly=true", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.introVideo) {
+          setIntroVideo(data.introVideo);
+        }
+      })
+      .catch(() => {
+        // Fallback to static preview metadata
+      });
+
     try {
       const savedEmail = localStorage.getItem(STORAGE_KEY);
       const savedName = localStorage.getItem(STORAGE_NAME_KEY);
@@ -191,7 +214,7 @@ export default function FreeTrainingPage() {
 
     setIsSendingCode(true);
     try {
-      const res = await fetch("/api/auth/send-code", {
+      const res = await fetch("/api/free-training/request-access", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -205,7 +228,7 @@ export default function FreeTrainingPage() {
       if (data.success) {
         setIsCodeSent(true);
         setResendTimer(60);
-        toast.success("6-digit verification code sent to your email.");
+        toast.success("Access link & 6-digit OTP sent to your email!");
       } else {
         toast.error(data.message || "Failed to send verification code.");
       }
@@ -242,14 +265,16 @@ export default function FreeTrainingPage() {
         setIsUnlocked(true);
         setVerifiedEmail(trimmedEmail);
         setVerifiedName(fullName);
-        setIsPlayingPreview(true);
         try {
           localStorage.setItem(STORAGE_KEY, trimmedEmail);
           if (fullName) localStorage.setItem(STORAGE_NAME_KEY, fullName);
         } catch {
           // Ignore storage access issues
         }
-        toast.success("Access unlocked! Enjoy the full Free Training Series.");
+        toast.success("Access unlocked! Opening Video Gallery...");
+        router.push(
+          `/free-training/videos?email=${encodeURIComponent(trimmedEmail)}`
+        );
       } else {
         toast.error(data.message || "Invalid or expired verification code.");
       }
@@ -351,7 +376,7 @@ export default function FreeTrainingPage() {
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
                     <Clock className="w-3 h-3 text-blue-600" />
-                    {activeChapter.duration}
+                    {introVideo?.duration || activeChapter.duration}
                   </span>
                 </div>
 
@@ -361,78 +386,57 @@ export default function FreeTrainingPage() {
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.22),transparent_65%)]"
                   />
 
-                  {canWatchActiveChapter ? (
-                    isPlayingPreview ? (
-                      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <div className="w-16 h-16 rounded-full bg-blue-500/20 border border-blue-400/50 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(59,130,246,0.35)]">
-                          <PlayCircle className="w-9 h-9 text-blue-400" />
-                        </div>
-                        <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1.5">
-                          Now Playing • {activeChapter.chapterLabel}
-                        </span>
-                        <h2 className="text-lg sm:text-xl font-semibold text-white max-w-lg">
-                          {activeChapter.title}
-                        </h2>
-                        <p className="text-xs sm:text-sm text-slate-300 mt-2">
-                          {activeChapter.duration} • Trading Edge Free Training
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setIsPlayingPreview(false)}
-                          className="mt-5 text-xs text-slate-300 hover:text-white underline cursor-pointer"
-                        >
-                          Back to Chapter Cover
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-xs font-medium mb-4 backdrop-blur-md">
-                          <Unlock className="w-3.5 h-3.5 text-blue-400" />
-                          {activeChapter.isFreePreview
-                            ? "Introduction Video • Free Preview"
-                            : "Chapter Unlocked"}
-                        </span>
-                        <h2 className="text-xl sm:text-2xl font-semibold text-white max-w-lg mb-2">
-                          {activeChapter.title}
-                        </h2>
-                        <p className="text-sm text-slate-300 mb-6">
-                          {activeChapter.duration} • HD Training Video
-                        </p>
-                        <Button
-                          type="button"
-                          onClick={() => setIsPlayingPreview(true)}
-                          className="rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-7 h-11 shadow-[0_0_28px_rgba(37,99,235,0.5)] hover:scale-[1.03] transition-all cursor-pointer"
-                        >
-                          <Play className="w-4 h-4 mr-2 fill-white" />
-                          Play{" "}
-                          {activeChapter.id === 1
-                            ? "Introduction Video"
-                            : `Chapter ${activeChapter.id}`}
-                        </Button>
-                      </div>
-                    )
-                  ) : (
-                    <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-slate-950/90 backdrop-blur-sm">
-                      <div className="w-14 h-14 rounded-full bg-blue-500/15 border border-blue-400/40 flex items-center justify-center mb-4">
-                        <Lock className="w-6 h-6 text-blue-400" />
+                  {isPlayingPreview && introVideo?.videoUrl ? (
+                    <div className="relative z-10 w-full h-full">
+                      <FreeTrainingVideoPlayer
+                        videoUrl={introVideo.videoUrl}
+                        title={introVideo.title}
+                        thumbnailUrl={introVideo.thumbnailUrl}
+                        autoplay
+                      />
+                    </div>
+                  ) : isPlayingPreview ? (
+                    <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                      <div className="w-16 h-16 rounded-full bg-blue-500/20 border border-blue-400/50 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(59,130,246,0.35)]">
+                        <PlayCircle className="w-9 h-9 text-blue-400" />
                       </div>
                       <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1.5">
-                        {activeChapter.chapterLabel} Locked
+                        Now Playing • {activeChapter.chapterLabel}
                       </span>
-                      <h2 className="text-lg sm:text-xl font-semibold text-white max-w-md mb-2">
-                        {activeChapter.title}
+                      <h2 className="text-lg sm:text-xl font-semibold text-white max-w-lg">
+                        {introVideo?.title || activeChapter.title}
                       </h2>
-                      <p className="text-sm text-slate-300 max-w-md mb-5">
-                        Verify your email with a 6-digit OTP on the right to
-                        unlock all chapters immediately.
+                      <p className="text-xs sm:text-sm text-slate-300 mt-2">
+                        {introVideo?.duration || activeChapter.duration} • Trading Edge Free Training
                       </p>
-                      <a
-                        href="#unlock-panel"
-                        className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all"
+                      <button
+                        type="button"
+                        onClick={() => setIsPlayingPreview(false)}
+                        className="mt-5 text-xs text-slate-300 hover:text-white underline cursor-pointer"
                       >
-                        <KeyRound className="w-4 h-4" />
-                        Unlock Chapters
-                      </a>
+                        Back to Chapter Cover
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-xs font-medium mb-4 backdrop-blur-md">
+                        <Unlock className="w-3.5 h-3.5 text-blue-400" />
+                        Introduction Video • Free Preview
+                      </span>
+                      <h2 className="text-xl sm:text-2xl font-semibold text-white max-w-lg mb-2">
+                        {introVideo?.title || activeChapter.title}
+                      </h2>
+                      <p className="text-sm text-slate-300 mb-6">
+                        {introVideo?.duration || activeChapter.duration} • HD Training Video
+                      </p>
+                      <Button
+                        type="button"
+                        onClick={() => setIsPlayingPreview(true)}
+                        className="rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-7 h-11 shadow-[0_0_28px_rgba(37,99,235,0.5)] hover:scale-[1.03] transition-all cursor-pointer"
+                      >
+                        <Play className="w-4 h-4 mr-2 fill-white" />
+                        Play Introduction Video
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -525,9 +529,17 @@ export default function FreeTrainingPage() {
                     </div>
                   </div>
                   <p className="text-sm text-slate-600">
-                    Your free training access is active. You can now watch the
-                    full series.
+                    Your free training access is active. Open the full Video
+                    Gallery below.
                   </p>
+                  <Link
+                    href={`/free-training/videos?email=${encodeURIComponent(verifiedEmail)}`}
+                    className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 text-sm transition-colors shadow-md shadow-blue-600/20"
+                  >
+                    <PlayCircle className="w-4 h-4" />
+                    Open Video Gallery
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
                   <button
                     type="button"
                     onClick={handleResetAccess}

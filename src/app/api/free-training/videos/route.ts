@@ -4,6 +4,15 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+function resolveThumbnailUrl(url: string | null): string | null {
+  if (!url) return null;
+  if (/^https?:\/\//i.test(url)) return url;
+  const adminBase = (
+    process.env.NEXT_PUBLIC_ADMIN_URL || "https://lms.tradingedgefx.com"
+  ).replace(/\/$/, "");
+  return `${adminBase}${url.startsWith("/") ? url : `/${url}`}`;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -23,7 +32,14 @@ export async function GET(request: NextRequest) {
         }));
 
       return NextResponse.json(
-        { introVideo },
+        {
+          introVideo: introVideo
+            ? {
+                ...introVideo,
+                thumbnailUrl: resolveThumbnailUrl(introVideo.thumbnailUrl),
+              }
+            : null,
+        },
         { headers: { "Cache-Control": "no-store, max-age=0" } }
       );
     }
@@ -61,7 +77,10 @@ export async function GET(request: NextRequest) {
           firstName: accessRecord.firstName,
           lastName: accessRecord.lastName,
         },
-        videos,
+        videos: videos.map((v) => ({
+          ...v,
+          thumbnailUrl: resolveThumbnailUrl(v.thumbnailUrl),
+        })),
       },
       { headers: { "Cache-Control": "no-store, max-age=0" } }
     );

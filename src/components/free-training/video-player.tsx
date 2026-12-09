@@ -42,6 +42,19 @@ function getVimeoEmbedUrl(url: string, autoplay: boolean): string | null {
   }
 }
 
+function getGoogleDriveEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname.includes("drive.google.com")) return null;
+    const match = parsed.pathname.match(/\/file\/d\/([^/]+)/);
+    const id = match?.[1] || parsed.searchParams.get("id");
+    if (!id) return null;
+    return `https://drive.google.com/file/d/${id}/preview`;
+  } catch {
+    return null;
+  }
+}
+
 export function FreeTrainingVideoPlayer({
   videoUrl,
   title,
@@ -103,6 +116,23 @@ export function FreeTrainingVideoPlayer({
           title={title}
           className="w-full h-full border-0"
           allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+        />
+      );
+    }
+  }
+
+  // Google Drive
+  if (isHttp && trimmed.includes("drive.google.com")) {
+    const driveEmbed = getGoogleDriveEmbedUrl(trimmed);
+    if (driveEmbed) {
+      return (
+        <iframe
+          key={driveEmbed}
+          src={driveEmbed}
+          title={title}
+          className="w-full h-full border-0"
+          allow="autoplay; fullscreen"
           allowFullScreen
         />
       );

@@ -60,13 +60,13 @@ const Navbar = () => {
                 <Link
                   href="/free-training"
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium border transition-all whitespace-nowrap",
+                    "text-sm font-semibold transition-colors whitespace-nowrap",
                     isFreeTraining
-                      ? "bg-primary/20 border-blue-400/70 text-white"
-                      : "bg-primary/10 border-primary/40 text-blue-400 hover:bg-primary/20 hover:border-blue-400/60 hover:text-blue-300"
+                      ? "text-blue-300"
+                      : "text-blue-400 hover:text-blue-300"
                   )}
                 >
-                  <span>Free Training</span>
+                  Free Training
                 </Link>
               </li>
             </ul>
@@ -75,10 +75,10 @@ const Navbar = () => {
             <Link
               href="/free-training"
               className={cn(
-                "md:hidden inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border transition-all whitespace-nowrap",
+                "md:hidden text-xs font-semibold transition-colors whitespace-nowrap",
                 isFreeTraining
-                  ? "bg-primary/20 border-blue-400/70 text-white"
-                  : "bg-primary/10 border-primary/40 text-blue-400 hover:bg-primary/20 hover:text-blue-300"
+                  ? "text-blue-300"
+                  : "text-blue-400 hover:text-blue-300"
               )}
             >
               Free Training

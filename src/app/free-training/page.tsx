@@ -276,8 +276,13 @@ export default function FreeTrainingPage() {
   };
 
   return (
-    <section className="w-full relative isolate overflow-x-clip flex flex-col items-center px-4 md:px-0 py-8 bg-white text-slate-900">
-      <ToastContainer position="top-right" theme="light" />
+    <>
+      <ToastContainer
+        position="top-right"
+        theme="light"
+        style={{ zIndex: 9999, top: "4.25rem" }}
+      />
+      <section className="w-full relative isolate overflow-x-clip flex flex-col items-center px-4 md:px-0 py-8 bg-white text-slate-900">
 
       {/* Subtle architectural dot backdrop + clean top blue ambient glow on white */}
       <div
@@ -862,5 +867,6 @@ export default function FreeTrainingPage() {
         </Card>
       </Wrapper>
     </section>
+    </>
   );
 }

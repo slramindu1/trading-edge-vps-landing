@@ -247,12 +247,29 @@ export default function FreeTrainingPage() {
   };
 
   return (
-    <section className="w-full relative flex flex-col items-center px-4 md:px-0 py-8 bg-white text-slate-900">
+    <section className="w-full relative isolate overflow-hidden flex flex-col items-center px-4 md:px-0 py-8 bg-white text-slate-900">
+      {/* Ambient Blue Gradient Circles (matching landing page style on white) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-blue-400/30 rounded-full blur-[9rem] -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-20 -right-24 w-96 h-96 bg-indigo-400/25 rounded-full blur-[10rem] -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 -left-32 w-80 h-80 bg-blue-500/20 rounded-full blur-[10rem] -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-16 -right-28 w-96 h-96 bg-blue-400/25 rounded-full blur-[10rem] -z-10"
+      />
+
       <ToastContainer position="top-right" theme="light" />
 
       {/* Top Hero Intro */}
       <Wrapper className="pt-4 pb-8 relative">
-        <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-96 h-48 bg-blue-100/80 rounded-full blur-[8rem] -z-10" />
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
           <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider">
             Free Training Series

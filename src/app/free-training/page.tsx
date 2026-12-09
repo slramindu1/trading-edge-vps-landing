@@ -22,7 +22,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import SectionBadge from "@/components/ui/section-badge";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -248,19 +247,21 @@ export default function FreeTrainingPage() {
   };
 
   return (
-    <section className="w-full relative flex flex-col items-center px-4 md:px-0 py-8">
-      <ToastContainer position="top-right" theme="dark" />
+    <section className="w-full relative flex flex-col items-center px-4 md:px-0 py-8 bg-white text-slate-900">
+      <ToastContainer position="top-right" theme="light" />
 
       {/* Top Hero Intro */}
       <Wrapper className="pt-4 pb-8 relative">
-        <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-96 h-48 bg-blue-600/20 rounded-full blur-[8rem] -z-10" />
+        <div className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-96 h-48 bg-blue-100/80 rounded-full blur-[8rem] -z-10" />
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
-          <SectionBadge title="Free Training Series" />
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white mt-5 tracking-tight">
+          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider">
+            Free Training Series
+          </span>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-950 mt-5 tracking-tight">
             Master Mechanical Forex Trading{" "}
-            <span className="text-blue-400">Step-by-Step</span>
+            <span className="text-blue-600">Step-by-Step</span>
           </h1>
-          <p className="text-muted-foreground mt-4 text-sm sm:text-base max-w-2xl">
+          <p className="text-slate-600 mt-4 text-sm sm:text-base max-w-2xl leading-relaxed">
             Watch the Introduction Video on the left, then verify your email
             with a quick 6-digit OTP to unlock all chapters of the Trading Edge
             Free Training Series.
@@ -273,8 +274,8 @@ export default function FreeTrainingPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: Introduction Video Player & Chapter Overview */}
           <div className="lg:col-span-7 space-y-5">
-            <Card className="overflow-hidden border-slate-200 bg-white text-slate-900 shadow-2xl shadow-blue-950/30">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white">
+            <Card className="overflow-hidden border-slate-200 bg-white text-slate-900 shadow-lg shadow-slate-200/70">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50/70">
                 <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
                   {activeChapter.chapterLabel}
                 </span>
@@ -363,7 +364,7 @@ export default function FreeTrainingPage() {
             </Card>
 
             {/* Active Chapter Overview */}
-            <Card className="p-5 sm:p-6 border-slate-200 bg-white text-slate-900 space-y-4 shadow-xl shadow-blue-950/20">
+            <Card className="p-5 sm:p-6 border-slate-200 bg-white text-slate-900 space-y-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
                   {activeChapter.chapterLabel}
@@ -420,7 +421,7 @@ export default function FreeTrainingPage() {
             {/* Email + OTP Unlock Card */}
             <Card
               id="unlock-panel"
-              className="p-5 sm:p-6 border-blue-200 bg-white text-slate-900 shadow-xl shadow-blue-950/20"
+              className="p-5 sm:p-6 border-blue-200 bg-white text-slate-900 shadow-lg shadow-blue-600/5"
             >
               {isUnlocked ? (
                 <div className="space-y-3">
@@ -583,7 +584,7 @@ export default function FreeTrainingPage() {
             </Card>
 
             {/* Training Series Curriculum — Chapter Names Listed Clearly */}
-            <Card className="overflow-hidden border-slate-200 bg-white text-slate-900 shadow-xl shadow-blue-950/20">
+            <Card className="overflow-hidden border-slate-200 bg-white text-slate-900 shadow-sm">
               <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div>
                   <h3 className="text-sm font-bold text-slate-950">
@@ -665,11 +666,13 @@ export default function FreeTrainingPage() {
       {/* Structured Training Pillars */}
       <Wrapper className="py-12 relative">
         <div className="max-w-md mx-auto text-center mb-10">
-          <SectionBadge title="Curriculum Focus" />
-          <h2 className="text-2xl lg:text-3xl font-semibold text-white mt-5">
+          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider">
+            Curriculum Focus
+          </span>
+          <h2 className="text-2xl lg:text-3xl font-bold text-slate-950 mt-4">
             What You Will Master
           </h2>
-          <p className="text-muted-foreground mt-3 text-sm sm:text-base">
+          <p className="text-slate-600 mt-3 text-sm sm:text-base">
             Built to take you from uncertain entries to structured, repeatable
             execution.
           </p>
@@ -681,7 +684,7 @@ export default function FreeTrainingPage() {
             return (
               <Card
                 key={item.title}
-                className="p-6 border-slate-200 bg-white text-slate-900 hover:border-blue-400 transition-colors shadow-xl shadow-blue-950/20"
+                className="p-6 border-slate-200 bg-white text-slate-900 hover:border-blue-300 hover:shadow-md transition-all shadow-sm"
               >
                 <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 mb-4">
                   <Icon className="w-5 h-5" />
@@ -700,7 +703,7 @@ export default function FreeTrainingPage() {
 
       {/* Call-to-Action Block */}
       <Wrapper className="py-10 pb-16">
-        <Card className="p-8 sm:p-10 border-blue-200 bg-white text-slate-900 shadow-2xl shadow-blue-950/30">
+        <Card className="p-8 sm:p-10 border-blue-200 bg-slate-50/70 text-slate-900 shadow-sm">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="max-w-xl">
               <span className="inline-block px-3 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider mb-3">
@@ -724,7 +727,7 @@ export default function FreeTrainingPage() {
               </Link>
               <Link
                 href="/#pricing"
-                className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-900 px-5 py-2.5 text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 px-5 py-2.5 text-sm font-medium transition-colors"
               >
                 View Pricing
               </Link>

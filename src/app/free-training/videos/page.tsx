@@ -49,6 +49,7 @@ function VideoGalleryContent() {
 
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
+  const [denyReason, setDenyReason] = useState<string | null>(null);
   const [viewer, setViewer] = useState<ViewerInfo | null>(null);
   const [videos, setVideos] = useState<GalleryVideo[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -104,6 +105,15 @@ function VideoGalleryContent() {
           }
         } else {
           setAuthorized(false);
+          setDenyReason(data.reason || null);
+          if (data.reason === "reverify" || data.reason === "not_found" || data.reason === "blocked") {
+            try {
+              localStorage.removeItem(TOKEN_STORAGE_KEY);
+              localStorage.removeItem(EMAIL_STORAGE_KEY);
+            } catch {
+              // Ignore storage issues
+            }
+          }
         }
       } catch {
         if (active) setAuthorized(false);
@@ -144,11 +154,18 @@ function VideoGalleryContent() {
             <Lock className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold text-slate-950">
-            Access Link Required
+            {denyReason === "blocked"
+              ? "Access Restricted"
+              : denyReason === "reverify"
+              ? "Re-verification Required"
+              : "Access Link Required"}
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Enter your name and email on the Free Training page to receive your
-            instant access link to the full Video Gallery.
+            {denyReason === "blocked"
+              ? "Your access to the Free Training Video Gallery has been restricted by the administrator."
+              : denyReason === "reverify"
+              ? "Please re-verify your email address on the Free Training page to continue watching."
+              : "Enter your name and email on the Free Training page to receive your instant access link to the full Video Gallery."}
           </p>
           <Link
             href="/free-training"

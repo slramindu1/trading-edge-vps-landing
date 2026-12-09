@@ -27,6 +27,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Check if this email is blocked by admin
+    const blockedRecord = await prisma.freeTrainingAccess.findFirst({
+      where: { email: cleanEmail, isBlocked: true },
+    });
+    if (blockedRecord) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Your access to Free Training has been restricted.",
+        },
+        { status: 403 }
+      );
+    }
+
     // Generate 6-digit OTP + unique magic gallery token
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const token = crypto.randomBytes(24).toString("hex");

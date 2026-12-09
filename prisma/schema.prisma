@@ -214,12 +214,14 @@ model FreeTrainingVideo {
 }
 
 model FreeTrainingAccess {
-  id        String   @id @default(cuid())
-  email     String
-  firstName String?
-  lastName  String?
-  token     String   @unique
-  createdAt DateTime @default(now())
+  id               String   @id @default(cuid())
+  email            String
+  firstName        String?
+  lastName         String?
+  token            String   @unique
+  isBlocked        Boolean  @default(false)
+  requiresReverify Boolean  @default(false)
+  createdAt        DateTime @default(now())
 
   @@index([email])
   @@map("free_training_access")

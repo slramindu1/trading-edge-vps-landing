@@ -169,10 +169,25 @@ export default function FreeTrainingPage() {
       const savedEmail = localStorage.getItem(STORAGE_KEY);
       const savedName = localStorage.getItem(STORAGE_NAME_KEY);
       if (savedEmail) {
-        setVerifiedEmail(savedEmail);
-        setVerifiedName(savedName || "");
-        setEmail(savedEmail);
-        setIsUnlocked(true);
+        fetch(`/api/free-training/videos?email=${encodeURIComponent(savedEmail)}`, {
+          cache: "no-store",
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data?.authorized) {
+              setVerifiedEmail(savedEmail);
+              setVerifiedName(savedName || "");
+              setEmail(savedEmail);
+              setIsUnlocked(true);
+            } else {
+              localStorage.removeItem(STORAGE_KEY);
+              localStorage.removeItem(STORAGE_NAME_KEY);
+              localStorage.removeItem("te_free_training_access_token");
+            }
+          })
+          .catch(() => {
+            // Keep locked if check fails
+          });
       }
     } catch {
       // Ignore storage access issues

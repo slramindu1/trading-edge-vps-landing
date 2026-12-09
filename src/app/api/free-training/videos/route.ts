@@ -58,7 +58,21 @@ export async function GET(request: NextRequest) {
 
     if (!accessRecord) {
       return NextResponse.json(
-        { authorized: false, videos: [] },
+        { authorized: false, reason: "not_found", videos: [] },
+        { status: 401 }
+      );
+    }
+
+    if (accessRecord.isBlocked) {
+      return NextResponse.json(
+        { authorized: false, reason: "blocked", videos: [] },
+        { status: 403 }
+      );
+    }
+
+    if (accessRecord.requiresReverify) {
+      return NextResponse.json(
+        { authorized: false, reason: "reverify", videos: [] },
         { status: 401 }
       );
     }

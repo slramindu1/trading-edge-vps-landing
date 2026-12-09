@@ -60,13 +60,17 @@ const Navbar = () => {
                 <Link
                   href="/free-training"
                   className={cn(
-                    "text-sm font-semibold transition-colors pb-1 border-b-2",
+                    "inline-flex items-center gap-1.5 text-sm font-semibold transition-all pb-1 border-b-2",
                     isFreeTraining
-                      ? "text-white border-blue-500"
-                      : "text-blue-400 hover:text-blue-300 border-blue-500/60 hover:border-blue-400"
+                      ? "text-blue-300 border-blue-400 drop-shadow-[0_0_10px_rgba(59,130,246,0.75)]"
+                      : "text-blue-400 hover:text-blue-300 border-blue-500 drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
                   )}
                 >
-                  Free Training
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
+                  </span>
+                  <span>Free Training</span>
                 </Link>
               </li>
             </ul>
@@ -75,13 +79,17 @@ const Navbar = () => {
             <Link
               href="/free-training"
               className={cn(
-                "md:hidden text-xs font-semibold pb-0.5 border-b transition-colors",
+                "md:hidden inline-flex items-center gap-1.5 text-xs font-semibold pb-0.5 border-b-2 transition-all",
                 isFreeTraining
-                  ? "text-white border-blue-500"
-                  : "text-blue-400 hover:text-blue-300 border-blue-500/60"
+                  ? "text-blue-300 border-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.7)]"
+                  : "text-blue-400 hover:text-blue-300 border-blue-500 drop-shadow-[0_0_6px_rgba(59,130,246,0.55)]"
               )}
             >
-              Free Training
+              <span className="relative flex h-1.5 w-1.5 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500" />
+              </span>
+              <span>Free Training</span>
             </Link>
             <Link
               href="https://lms.tradingedgefx.com/"

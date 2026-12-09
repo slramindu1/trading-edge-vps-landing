@@ -5,7 +5,9 @@ import { sendEmail, emailTemplates } from '@/lib/email'
 
 export async function POST(request: NextRequest) {
   try {
-    const { email } = await request.json()
+    const { email, firstName, lastName } = await request.json()
+    const cleanFname = typeof firstName === 'string' ? firstName.trim() : ''
+    const cleanLname = typeof lastName === 'string' ? lastName.trim() : ''
 
     if (!email) {
       return NextResponse.json(
@@ -32,12 +34,14 @@ export async function POST(request: NextRequest) {
     })
 
     if (user) {
-      // Update existing user's verification code
+      // Update existing user's verification code (and fill name if missing)
       await prisma.user.update({
         where: { email },
         data: {
           verification_code: code,
-          reset_token_expiry: new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
+          reset_token_expiry: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+          ...(!user.fname && cleanFname ? { fname: cleanFname } : {}),
+          ...(!user.lname && cleanLname ? { lname: cleanLname } : {})
         }
       })
     } else {
@@ -45,8 +49,8 @@ export async function POST(request: NextRequest) {
       user = await prisma.user.create({
         data: {
           email,
-          fname: '',
-          lname: '',
+          fname: cleanFname,
+          lname: cleanLname,
           verification_code: code,
           reset_token_expiry: new Date(Date.now() + 10 * 60 * 1000),
           user_type_id: 2, // Student

@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
   CheckCircle2,
-  ChevronRight,
   Clock,
   KeyRound,
   Loader2,
@@ -19,6 +17,7 @@ import {
   Sparkles,
   Target,
   Unlock,
+  User,
 } from "lucide-react";
 import { Wrapper } from "@/components";
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -124,17 +123,21 @@ const LEARNING_PILLARS = [
 ];
 
 const STORAGE_KEY = "te_free_training_verified_email";
+const STORAGE_NAME_KEY = "te_free_training_verified_name";
 
 export default function FreeTrainingPage() {
   const [selectedChapterId, setSelectedChapterId] = useState<number>(1);
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
   // Email + OTP verification state
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [pin, setPin] = useState("");
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [verifiedEmail, setVerifiedEmail] = useState("");
+  const [verifiedName, setVerifiedName] = useState("");
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
@@ -142,8 +145,10 @@ export default function FreeTrainingPage() {
   useEffect(() => {
     try {
       const savedEmail = localStorage.getItem(STORAGE_KEY);
+      const savedName = localStorage.getItem(STORAGE_NAME_KEY);
       if (savedEmail) {
         setVerifiedEmail(savedEmail);
+        setVerifiedName(savedName || "");
         setEmail(savedEmail);
         setIsUnlocked(true);
       }
@@ -171,7 +176,15 @@ export default function FreeTrainingPage() {
     if (e) e.preventDefault();
     if (isSendingCode) return;
 
+    const trimmedFirst = firstName.trim();
+    const trimmedLast = lastName.trim();
     const trimmedEmail = email.trim();
+
+    if (!trimmedFirst || !trimmedLast) {
+      toast.error("Please enter your first and last name.");
+      return;
+    }
+
     if (!isValidEmail(trimmedEmail)) {
       toast.error("Please enter a valid email address.");
       return;
@@ -182,7 +195,11 @@ export default function FreeTrainingPage() {
       const res = await fetch("/api/auth/send-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmedEmail }),
+        body: JSON.stringify({
+          email: trimmedEmail,
+          firstName: trimmedFirst,
+          lastName: trimmedLast,
+        }),
       });
       const data = await res.json();
 
@@ -222,11 +239,14 @@ export default function FreeTrainingPage() {
       const data = await res.json();
 
       if (data.success) {
+        const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
         setIsUnlocked(true);
         setVerifiedEmail(trimmedEmail);
+        setVerifiedName(fullName);
         setIsPlayingPreview(true);
         try {
           localStorage.setItem(STORAGE_KEY, trimmedEmail);
+          if (fullName) localStorage.setItem(STORAGE_NAME_KEY, fullName);
         } catch {
           // Ignore storage access issues
         }
@@ -246,9 +266,11 @@ export default function FreeTrainingPage() {
     setIsCodeSent(false);
     setPin("");
     setVerifiedEmail("");
+    setVerifiedName("");
     setIsPlayingPreview(false);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_NAME_KEY);
     } catch {
       // Ignore storage access issues
     }
@@ -258,83 +280,41 @@ export default function FreeTrainingPage() {
     <section className="w-full relative flex flex-col items-center px-4 md:px-0 py-8 overflow-x-clip">
       <ToastContainer position="top-right" theme="dark" />
 
-      {/* Subtle Trading Edge architectural grid backdrop + single clean top ambient glow */}
+      {/* Subtle architectural dot backdrop + single clean top ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[linear-gradient(to_right,#161616_1px,transparent_1px),linear-gradient(to_bottom,#161616_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_110%)] -z-20"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,#000_65%,transparent_100%)] opacity-60 -z-20"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-72 bg-blue-600/20 rounded-full blur-[110px] -z-10"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-72 bg-blue-600/20 rounded-full blur-[110px] -z-10"
       />
 
       {/* Top Hero Intro */}
-      <Wrapper className="pt-6 pb-12 relative">
-        <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
-          <a
-            href="#unlock-panel"
-            className="group relative grid overflow-hidden rounded-full px-4 py-1 shadow-[0_1000px_0_0_hsl(0_0%_20%)_inset] transition-colors duration-200"
-          >
-            <span>
-              <span className="spark mask-gradient absolute inset-0 h-[100%] w-[100%] animate-flip overflow-hidden rounded-full [mask:linear-gradient(white,_transparent_50%)] before:absolute before:aspect-square before:w-[200%] before:rotate-[-90deg] before:animate-rotate before:bg-[conic-gradient(from_0deg,transparent_0_340deg,white_360deg)] before:content-[''] before:[inset:0_auto_auto_50%] before:[translate:-50%_-15%]" />
-            </span>
-            <span className="backdrop absolute inset-[1px] rounded-full bg-neutral-950 transition-colors duration-200 group-hover:bg-neutral-900" />
-            <span className="h-full w-full blur-md absolute bottom-0 inset-x-0 bg-gradient-to-tr from-primary/40" />
-            <span className="z-10 py-0.5 text-sm text-neutral-100 flex items-center justify-center gap-1.5">
-              <Image
-                src="/icons/sparkles-dark.svg"
-                alt="✨"
-                width={16}
-                height={16}
-                className="w-4 h-4"
-              />
-              Free Training Series
-              <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </a>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight mt-7 leading-[1.1] bg-gradient-to-b from-white via-white to-neutral-300 bg-clip-text text-transparent">
+      <Wrapper className="pt-4 pb-10 relative">
+        <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
+          <SectionBadge title="Free Training Series" />
+          <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight mt-6 leading-[1.12] bg-gradient-to-b from-white via-white to-blue-100 bg-clip-text text-transparent">
             Master Mechanical Forex Trading{" "}
             <span className="bg-gradient-to-r from-blue-400 via-blue-500 to-sky-300 bg-clip-text text-transparent">
               Step-by-Step
             </span>
           </h1>
-
-          <p className="text-foreground/75 mt-5 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed">
+          <p className="text-muted-foreground mt-4 text-sm sm:text-base max-w-2xl leading-relaxed">
             Watch the Introduction Video on the left, then verify your email
-            with a quick 6-digit OTP to unlock the complete Trading Edge Free
-            Training Series.
+            with a quick 6-digit OTP to unlock all chapters of the Trading Edge
+            Free Training Series.
           </p>
 
-          {/* Hero Action Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
-            <a
-              href="#training-player"
-              onClick={() => setIsPlayingPreview(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              Watch Introduction Video
-            </a>
-            <a
-              href="#unlock-panel"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] text-white px-6 py-2.5 text-sm font-medium backdrop-blur-md transition-colors"
-            >
-              <KeyRound className="w-4 h-4 text-blue-400" />
-              Unlock With Email OTP
-            </a>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-7 pt-6 border-t border-white/10 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <PlayCircle className="w-3.5 h-3.5 text-blue-400" />
-              4 HD Training Lessons
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-6 text-xs text-white/80">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10">
+              <PlayCircle className="w-3.5 h-3.5 text-blue-400" />4 HD Chapters
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10">
               <Clock className="w-3.5 h-3.5 text-blue-400" />
               70+ Minutes Total
             </span>
-            <span className="inline-flex items-center gap-1.5 text-blue-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-200">
               <Sparkles className="w-3.5 h-3.5 text-blue-400" />
               100% Free Access
             </span>
@@ -342,8 +322,8 @@ export default function FreeTrainingPage() {
         </div>
       </Wrapper>
 
-      {/* Main Split Layout: Left Introduction Video + Right OTP Unlock & Included With Free Access */}
-      <Wrapper id="training-player" className="py-4 relative scroll-mt-20">
+      {/* Main Split Layout: Left Introduction Video + Right OTP Unlock & Chapters Curriculum */}
+      <Wrapper className="py-4 relative">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: Introduction Video Player & Chapter Overview */}
           <div className="lg:col-span-7 space-y-5">
@@ -531,14 +511,14 @@ export default function FreeTrainingPage() {
                       <p className="text-xs text-muted-foreground mt-0.5">
                         Verified for{" "}
                         <span className="text-white font-medium">
-                          {verifiedEmail}
+                          {verifiedName ? `${verifiedName} (${verifiedEmail})` : verifiedEmail}
                         </span>
                       </p>
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    All chapters are unlocked. Select any chapter below to
-                    watch.
+                    Your free training access is active. You can now watch the
+                    full series.
                   </p>
                   <button
                     type="button"
@@ -550,22 +530,71 @@ export default function FreeTrainingPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
-                      <Mail className="w-4 h-4" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-base font-semibold text-white">
+                          Unlock All Training Chapters
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                          Enter your details to get a 6-digit OTP
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-white">
-                        Unlock All Training Chapters
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        Verify your email via 6-digit OTP
-                      </p>
-                    </div>
+                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-300 shrink-0">
+                      Step {isCodeSent ? "2" : "1"}/2
+                    </span>
                   </div>
 
                   {!isCodeSent ? (
-                    <form onSubmit={handleSendCode} className="space-y-3">
+                    <form onSubmit={handleSendCode} className="space-y-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor="ft-first-name"
+                            className="text-xs font-medium text-white/85"
+                          >
+                            First Name
+                          </Label>
+                          <div className="relative">
+                            <User className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Input
+                              id="ft-first-name"
+                              type="text"
+                              placeholder="First name"
+                              value={firstName}
+                              onChange={(e) => setFirstName(e.target.value)}
+                              className="bg-background/80 border-white/15 text-white placeholder:text-muted-foreground focus-visible:ring-blue-500 h-10 pl-8"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label
+                            htmlFor="ft-last-name"
+                            className="text-xs font-medium text-white/85"
+                          >
+                            Last Name
+                          </Label>
+                          <div className="relative">
+                            <User className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Input
+                              id="ft-last-name"
+                              type="text"
+                              placeholder="Last name"
+                              value={lastName}
+                              onChange={(e) => setLastName(e.target.value)}
+                              className="bg-background/80 border-white/15 text-white placeholder:text-muted-foreground focus-visible:ring-blue-500 h-10 pl-8"
+                              required
+                            />
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="ft-email"
@@ -573,16 +602,20 @@ export default function FreeTrainingPage() {
                         >
                           Email Address
                         </Label>
-                        <Input
-                          id="ft-email"
-                          type="email"
-                          placeholder="you@example.com"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          className="bg-background/80 border-white/15 text-white placeholder:text-muted-foreground focus-visible:ring-blue-500 h-10"
-                          required
-                        />
+                        <div className="relative">
+                          <Mail className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <Input
+                            id="ft-email"
+                            type="email"
+                            placeholder="you@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="bg-background/80 border-white/15 text-white placeholder:text-muted-foreground focus-visible:ring-blue-500 h-10 pl-8"
+                            required
+                          />
+                        </div>
                       </div>
+
                       <Button
                         type="submit"
                         disabled={isSendingCode}

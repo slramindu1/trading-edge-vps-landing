@@ -14,10 +14,12 @@ import {
   Play,
   PlayCircle,
   ShieldCheck,
+  Sparkles,
   Target,
   Unlock,
 } from "lucide-react";
 import { Wrapper } from "@/components";
+import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -97,18 +99,21 @@ const TRAINING_CHAPTERS: TrainingChapter[] = [
 
 const LEARNING_PILLARS = [
   {
+    step: "01",
     icon: Target,
     title: "Mechanical Clarity",
     description:
       "Replace random indicator signals with an objective, step-by-step market framework you can apply every single day.",
   },
   {
+    step: "02",
     icon: BarChart3,
     title: "Real Chart Execution",
     description:
       "Watch practical breakdowns on live market structure, liquidity sweeps, and clean risk-to-reward setups.",
   },
   {
+    step: "03",
     icon: ShieldCheck,
     title: "Capital Protection",
     description:
@@ -251,21 +256,45 @@ export default function FreeTrainingPage() {
     <section className="w-full relative flex flex-col items-center px-4 md:px-0 py-8 overflow-x-clip">
       <ToastContainer position="top-right" theme="dark" />
 
-      {/* Top Hero Intro */}
-      <Wrapper className="pt-4 pb-8 relative">
-        <div className="hidden md:block absolute -top-20 right-0 w-72 h-72 bg-blue-500/30 rounded-full blur-[10rem] -z-10" />
+      {/* Subtle architectural dot backdrop + single clean top ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,#000_65%,transparent_100%)] opacity-60 -z-20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-72 bg-blue-600/20 rounded-full blur-[110px] -z-10"
+      />
 
+      {/* Top Hero Intro */}
+      <Wrapper className="pt-4 pb-10 relative">
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
           <SectionBadge title="Free Training Series" />
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white mt-6 tracking-tight">
+          <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight mt-6 leading-[1.12] bg-gradient-to-b from-white via-white to-blue-100 bg-clip-text text-transparent">
             Master Mechanical Forex Trading{" "}
-            <span className="text-primary">Step-by-Step</span>
+            <span className="bg-gradient-to-r from-blue-400 via-blue-500 to-sky-300 bg-clip-text text-transparent">
+              Step-by-Step
+            </span>
           </h1>
-          <p className="text-muted-foreground mt-4 text-sm sm:text-base max-w-2xl">
+          <p className="text-muted-foreground mt-4 text-sm sm:text-base max-w-2xl leading-relaxed">
             Watch the Introduction Video on the left, then verify your email
             with a quick 6-digit OTP to unlock all chapters of the Trading Edge
             Free Training Series.
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-6 text-xs text-white/80">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10">
+              <PlayCircle className="w-3.5 h-3.5 text-blue-400" />4 HD Chapters
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10">
+              <Clock className="w-3.5 h-3.5 text-blue-400" />
+              70+ Minutes Total
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-200">
+              <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+              100% Free Access
+            </span>
+          </div>
         </div>
       </Wrapper>
 
@@ -274,106 +303,123 @@ export default function FreeTrainingPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: Introduction Video Player & Chapter Overview */}
           <div className="lg:col-span-7 space-y-5">
-            <Card className="overflow-hidden border-neutral-700 bg-card">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-background/60">
-                <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
-                  {activeChapter.chapterLabel}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Clock className="w-3.5 h-3.5 text-primary" />
-                  {activeChapter.duration}
-                </span>
-              </div>
+            <div className="relative rounded-2xl p-[1px] bg-gradient-to-b from-blue-500/40 via-white/15 to-white/5 shadow-2xl shadow-blue-950/40">
+              <BorderBeam
+                size={240}
+                duration={12}
+                borderWidth={1.5}
+                colorFrom="#3b82f6"
+                colorTo="#ffffff"
+              />
+              <Card className="overflow-hidden rounded-[15px] border-0 bg-card/95 backdrop-blur-xl">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-black/50">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                    <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                      {activeChapter.chapterLabel}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/75 bg-white/[0.05] border border-white/10 px-2.5 py-0.5 rounded-full">
+                    <Clock className="w-3 h-3 text-blue-400" />
+                    {activeChapter.duration}
+                  </span>
+                </div>
 
-              <div className="relative aspect-video w-full flex items-center justify-center bg-gradient-to-br from-background via-slate-950 to-blue-950/60">
-                {canWatchActiveChapter ? (
-                  isPlayingPreview ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                      <div className="w-16 h-16 rounded-full bg-primary/20 border border-primary/50 flex items-center justify-center mb-4">
-                        <PlayCircle className="w-9 h-9 text-blue-400" />
+                <div className="relative aspect-video w-full flex items-center justify-center bg-gradient-to-br from-background via-slate-950 to-blue-950/60 overflow-hidden">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.22),transparent_65%)]"
+                  />
+
+                  {canWatchActiveChapter ? (
+                    isPlayingPreview ? (
+                      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                        <div className="w-16 h-16 rounded-full bg-blue-500/20 border border-blue-400/50 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(59,130,246,0.35)]">
+                          <PlayCircle className="w-9 h-9 text-blue-400" />
+                        </div>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1.5">
+                          Now Playing • {activeChapter.chapterLabel}
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-semibold text-white max-w-lg">
+                          {activeChapter.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-2">
+                          {activeChapter.duration} • Trading Edge Free Training
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setIsPlayingPreview(false)}
+                          className="mt-5 text-xs text-white/70 hover:text-white underline cursor-pointer"
+                        >
+                          Back to Chapter Cover
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-xs font-medium mb-4 backdrop-blur-md">
+                          <Unlock className="w-3.5 h-3.5 text-blue-400" />
+                          {activeChapter.isFreePreview
+                            ? "Introduction Video • Free Preview"
+                            : "Chapter Unlocked"}
+                        </span>
+                        <h2 className="text-xl sm:text-2xl font-semibold text-white max-w-lg mb-2">
+                          {activeChapter.title}
+                        </h2>
+                        <p className="text-sm text-white/65 mb-6">
+                          {activeChapter.duration} • HD Training Video
+                        </p>
+                        <Button
+                          type="button"
+                          onClick={() => setIsPlayingPreview(true)}
+                          className="rounded-full bg-white text-slate-950 hover:bg-blue-50 font-semibold px-7 h-11 shadow-[0_0_28px_rgba(59,130,246,0.45)] hover:scale-[1.03] transition-all cursor-pointer"
+                        >
+                          <Play className="w-4 h-4 mr-2 fill-slate-950" />
+                          Play{" "}
+                          {activeChapter.id === 1
+                            ? "Introduction Video"
+                            : `Chapter ${activeChapter.id}`}
+                        </Button>
+                      </div>
+                    )
+                  ) : (
+                    <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-black/75 backdrop-blur-sm">
+                      <div className="w-14 h-14 rounded-full bg-blue-500/15 border border-blue-400/40 flex items-center justify-center mb-4">
+                        <Lock className="w-6 h-6 text-blue-400" />
                       </div>
                       <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1.5">
-                        Now Playing • {activeChapter.chapterLabel}
+                        {activeChapter.chapterLabel} Locked
                       </span>
-                      <h2 className="text-lg sm:text-xl font-semibold text-white max-w-lg">
+                      <h2 className="text-lg sm:text-xl font-semibold text-white max-w-md mb-2">
                         {activeChapter.title}
                       </h2>
-                      <p className="text-xs sm:text-sm text-muted-foreground mt-2">
-                        {activeChapter.duration} • Trading Edge Free Training
+                      <p className="text-sm text-muted-foreground max-w-md mb-5">
+                        Verify your email with a 6-digit OTP on the right to
+                        unlock all chapters immediately.
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => setIsPlayingPreview(false)}
-                        className="mt-5 text-xs text-muted-foreground hover:text-white underline cursor-pointer"
+                      <a
+                        href="#unlock-panel"
+                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-5 py-2.5 text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all"
                       >
-                        Back to Chapter Cover
-                      </button>
+                        <KeyRound className="w-4 h-4" />
+                        Unlock Chapters
+                      </a>
                     </div>
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-blue-300 text-xs font-medium mb-4">
-                        <Unlock className="w-3.5 h-3.5" />
-                        {activeChapter.isFreePreview
-                          ? "Introduction Video • Free Preview"
-                          : "Chapter Unlocked"}
-                      </span>
-                      <h2 className="text-xl sm:text-2xl font-semibold text-white max-w-lg mb-2">
-                        {activeChapter.title}
-                      </h2>
-                      <p className="text-sm text-muted-foreground mb-6">
-                        {activeChapter.duration} • HD Training Video
-                      </p>
-                      <Button
-                        type="button"
-                        onClick={() => setIsPlayingPreview(true)}
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 h-11 cursor-pointer"
-                      >
-                        <Play className="w-4 h-4 mr-2 fill-current" />
-                        Play{" "}
-                        {activeChapter.id === 1
-                          ? "Introduction Video"
-                          : `Chapter ${activeChapter.id}`}
-                      </Button>
-                    </div>
-                  )
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-black/80">
-                    <div className="w-14 h-14 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center mb-4">
-                      <Lock className="w-6 h-6 text-blue-400" />
-                    </div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1.5">
-                      {activeChapter.chapterLabel} Locked
-                    </span>
-                    <h2 className="text-lg sm:text-xl font-semibold text-white max-w-md mb-2">
-                      {activeChapter.title}
-                    </h2>
-                    <p className="text-sm text-muted-foreground max-w-md mb-5">
-                      Verify your email with a 6-digit OTP on the right to unlock
-                      all chapters immediately.
-                    </p>
-                    <a
-                      href="#unlock-panel"
-                      className="inline-flex items-center gap-2 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 text-sm font-medium transition-colors"
-                    >
-                      <KeyRound className="w-4 h-4" />
-                      Unlock Chapters
-                    </a>
-                  </div>
-                )}
-              </div>
-            </Card>
+                  )}
+                </div>
+              </Card>
+            </div>
 
             {/* Active Chapter Overview */}
-            <Card className="p-5 sm:p-6 border-neutral-700 bg-card space-y-4">
+            <Card className="p-5 sm:p-6 border-white/10 bg-card/80 backdrop-blur-md space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
                   {activeChapter.chapterLabel}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-md border ${
+                  className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border ${
                     canWatchActiveChapter
-                      ? "bg-primary/15 text-blue-300 border-primary/30"
-                      : "bg-background text-muted-foreground border-border"
+                      ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
+                      : "bg-white/[0.04] text-white/75 border-white/15"
                   }`}
                 >
                   {canWatchActiveChapter ? (
@@ -397,17 +443,17 @@ export default function FreeTrainingPage() {
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-border">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+              <div className="pt-3 border-t border-white/10">
+                <p className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-3">
                   Chapter Takeaways
                 </p>
                 <ul className="space-y-2">
                   {activeChapter.takeaways.map((point) => (
                     <li
                       key={point}
-                      className="flex items-start gap-2.5 text-sm text-foreground/90"
+                      className="flex items-start gap-2.5 text-sm text-white/90 rounded-lg bg-white/[0.03] border border-white/5 px-3.5 py-2.5"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                       <span>{point}</span>
                     </li>
                   ))}
@@ -421,12 +467,17 @@ export default function FreeTrainingPage() {
             {/* Email + OTP Unlock Card */}
             <Card
               id="unlock-panel"
-              className="p-5 sm:p-6 border-2 border-primary/60 bg-card"
+              className="relative overflow-hidden p-5 sm:p-6 border-blue-500/35 bg-card/90 backdrop-blur-xl shadow-xl shadow-blue-950/30"
             >
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent"
+              />
+
               {isUnlocked ? (
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-blue-500/20 border border-blue-400/40 flex items-center justify-center shrink-0">
                       <CheckCircle2 className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
@@ -456,7 +507,7 @@ export default function FreeTrainingPage() {
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center text-blue-400 shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
                       <Mail className="w-4 h-4" />
                     </div>
                     <div>
@@ -474,7 +525,7 @@ export default function FreeTrainingPage() {
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="ft-email"
-                          className="text-xs font-medium text-foreground"
+                          className="text-xs font-medium text-white/85"
                         >
                           Email Address
                         </Label>
@@ -484,14 +535,14 @@ export default function FreeTrainingPage() {
                           placeholder="you@example.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="bg-background border-border text-white placeholder:text-muted-foreground"
+                          className="bg-background/80 border-white/15 text-white placeholder:text-muted-foreground focus-visible:ring-blue-500 h-10"
                           required
                         />
                       </div>
                       <Button
                         type="submit"
                         disabled={isSendingCode}
-                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
+                        className="w-full h-10 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold shadow-lg shadow-blue-600/25 cursor-pointer"
                       >
                         {isSendingCode ? (
                           <>
@@ -508,7 +559,7 @@ export default function FreeTrainingPage() {
                     </form>
                   ) : (
                     <form onSubmit={handleVerifyCode} className="space-y-3">
-                      <div className="rounded-md bg-primary/10 border border-primary/30 px-3 py-2 text-xs text-blue-200 flex items-center justify-between gap-2">
+                      <div className="rounded-lg bg-blue-500/10 border border-blue-500/30 px-3 py-2 text-xs text-blue-200 flex items-center justify-between gap-2">
                         <span className="truncate">
                           Code sent to{" "}
                           <strong className="text-white">{email}</strong>
@@ -528,7 +579,7 @@ export default function FreeTrainingPage() {
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="ft-otp"
-                          className="text-xs font-medium text-foreground"
+                          className="text-xs font-medium text-white/85"
                         >
                           6-Digit Verification Code
                         </Label>
@@ -542,7 +593,7 @@ export default function FreeTrainingPage() {
                           onChange={(e) =>
                             setPin(e.target.value.replace(/\D/g, ""))
                           }
-                          className="bg-background border-border text-white tracking-widest text-center font-semibold placeholder:tracking-normal placeholder:font-normal"
+                          className="bg-background/80 border-white/15 text-white tracking-widest text-center font-semibold placeholder:tracking-normal placeholder:font-normal h-10"
                           required
                         />
                       </div>
@@ -550,7 +601,7 @@ export default function FreeTrainingPage() {
                       <Button
                         type="submit"
                         disabled={isVerifying || pin.length !== 6}
-                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
+                        className="w-full h-10 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold shadow-lg shadow-blue-600/25 cursor-pointer"
                       >
                         {isVerifying ? (
                           <>
@@ -584,22 +635,32 @@ export default function FreeTrainingPage() {
             </Card>
 
             {/* Training Series Curriculum — Chapter Names Listed Clearly */}
-            <Card className="overflow-hidden border-neutral-700 bg-card">
-              <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-background/50">
-                <div>
-                  <h3 className="text-sm font-semibold text-white">
-                    Training Series Curriculum
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    4 Chapters • 70 mins total
-                  </p>
+            <Card className="overflow-hidden border-white/10 bg-card/80 backdrop-blur-md">
+              <div className="px-5 py-4 border-b border-white/10 bg-black/30 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">
+                      Training Series Curriculum
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      4 Chapters • 70 mins total
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold text-blue-300 bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 rounded-full">
+                    {isUnlocked ? "4/4 Unlocked" : "1/4 Free"}
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-blue-300 bg-primary/15 border border-primary/30 px-2.5 py-0.5 rounded-md">
-                  {isUnlocked ? "4/4 Unlocked" : "1/4 Free"}
-                </span>
+
+                {/* Subtle progress indicator */}
+                <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all duration-500"
+                    style={{ width: isUnlocked ? "100%" : "25%" }}
+                  />
+                </div>
               </div>
 
-              <div className="divide-y divide-border">
+              <div className="divide-y divide-white/5">
                 {TRAINING_CHAPTERS.map((chapter) => {
                   const isSelected = chapter.id === activeChapter.id;
                   const unlocked = chapter.isFreePreview || isUnlocked;
@@ -612,19 +673,19 @@ export default function FreeTrainingPage() {
                         setSelectedChapterId(chapter.id);
                         setIsPlayingPreview(false);
                       }}
-                      className={`w-full text-left px-5 py-4 flex items-start gap-3.5 transition-colors cursor-pointer ${
+                      className={`w-full text-left px-5 py-4 flex items-start gap-3.5 transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-primary/15 border-l-4 border-l-primary"
-                          : "hover:bg-background/40"
+                          ? "bg-blue-600/15 border-l-4 border-l-blue-500"
+                          : "hover:bg-white/[0.03]"
                       }`}
                     >
                       <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold border ${
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold border transition-colors ${
                           isSelected
-                            ? "bg-primary text-primary-foreground border-primary"
+                            ? "bg-blue-600 text-white border-blue-500 shadow-sm shadow-blue-600/40"
                             : unlocked
-                            ? "bg-primary/15 text-blue-400 border-primary/30"
-                            : "bg-background text-muted-foreground border-border"
+                            ? "bg-blue-500/15 text-blue-400 border-blue-500/30"
+                            : "bg-white/[0.03] text-muted-foreground border-white/10"
                         }`}
                       >
                         {unlocked ? (
@@ -664,7 +725,7 @@ export default function FreeTrainingPage() {
       </Wrapper>
 
       {/* Structured Training Pillars */}
-      <Wrapper className="py-12 relative">
+      <Wrapper className="py-14 relative">
         <div className="max-w-md mx-auto text-center mb-10">
           <SectionBadge title="Curriculum Focus" />
           <h2 className="text-2xl lg:text-3xl font-semibold text-white mt-6">
@@ -682,9 +743,12 @@ export default function FreeTrainingPage() {
             return (
               <Card
                 key={item.title}
-                className="p-6 border-neutral-700 bg-card hover:border-primary/60 transition-colors"
+                className="relative overflow-hidden p-6 border-white/10 bg-card/80 backdrop-blur-md hover:border-blue-500/50 hover:-translate-y-0.5 transition-all duration-300"
               >
-                <div className="w-10 h-10 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center text-blue-400 mb-4">
+                <span className="absolute top-4 right-5 text-2xl font-bold text-white/[0.06] select-none">
+                  {item.step}
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4">
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-semibold text-white">
@@ -701,8 +765,15 @@ export default function FreeTrainingPage() {
 
       {/* Call-to-Action Block */}
       <Wrapper className="py-10 pb-16 relative">
-        <Card className="p-8 sm:p-10 border-2 border-primary/50 bg-card">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <Card className="relative overflow-hidden p-8 sm:p-10 border-blue-500/40 bg-gradient-to-br from-blue-950/60 via-card to-black shadow-2xl shadow-blue-950/30">
+          <BorderBeam
+            size={220}
+            duration={16}
+            borderWidth={1.5}
+            colorFrom="#3b82f6"
+            colorTo="#93c5fd"
+          />
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="max-w-xl">
               <SectionBadge title="Next Step" />
               <h2 className="text-2xl sm:text-3xl font-semibold text-white mt-4">
@@ -716,14 +787,14 @@ export default function FreeTrainingPage() {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href="/checkout"
-                className="inline-flex items-center gap-2 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-5 py-2.5 text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all"
               >
                 Get Started
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/#pricing"
-                className="inline-flex items-center gap-2 rounded-md border border-border bg-foreground text-background hover:bg-foreground/90 px-5 py-2.5 text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white text-slate-950 hover:bg-blue-50 px-5 py-2.5 text-sm font-semibold transition-colors"
               >
                 View Pricing
               </Link>

@@ -7,10 +7,7 @@ import prisma from "@/lib/prisma";
 function resolveThumbnailUrl(url: string | null): string | null {
   if (!url) return null;
   if (/^https?:\/\//i.test(url)) return url;
-  const adminBase = (
-    process.env.NEXT_PUBLIC_ADMIN_URL || "https://lms.tradingedgefx.com"
-  ).replace(/\/$/, "");
-  return `${adminBase}${url.startsWith("/") ? url : `/${url}`}`;
+  return `/api/free-training/thumbnail?path=${encodeURIComponent(url)}`;
 }
 
 export async function GET(request: NextRequest) {

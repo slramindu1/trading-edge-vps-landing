@@ -26,7 +26,7 @@ const Navbar = () => {
             </Link>
           </div>
           <nav className="hidden md:block absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-            <ul className="flex items-center justify-center gap-8">
+            <ul className="flex items-center justify-center gap-7">
               <li>
                 <Link
                   href="/#pricing"
@@ -60,16 +60,12 @@ const Navbar = () => {
                 <Link
                   href="/free-training"
                   className={cn(
-                    "inline-flex items-center gap-1.5 text-sm font-semibold transition-all pb-1 border-b-2",
+                    "inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-sm font-medium border transition-all whitespace-nowrap",
                     isFreeTraining
-                      ? "text-blue-300 border-blue-400 drop-shadow-[0_0_10px_rgba(59,130,246,0.75)]"
-                      : "text-blue-400 hover:text-blue-300 border-blue-500 drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"
+                      ? "bg-primary/20 border-blue-400/70 text-white"
+                      : "bg-primary/10 border-primary/40 text-blue-400 hover:bg-primary/20 hover:border-blue-400/60 hover:text-blue-300"
                   )}
                 >
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
-                  </span>
                   <span>Free Training</span>
                 </Link>
               </li>
@@ -79,17 +75,13 @@ const Navbar = () => {
             <Link
               href="/free-training"
               className={cn(
-                "md:hidden inline-flex items-center gap-1.5 text-xs font-semibold pb-0.5 border-b-2 transition-all",
+                "md:hidden inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border transition-all whitespace-nowrap",
                 isFreeTraining
-                  ? "text-blue-300 border-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.7)]"
-                  : "text-blue-400 hover:text-blue-300 border-blue-500 drop-shadow-[0_0_6px_rgba(59,130,246,0.55)]"
+                  ? "bg-primary/20 border-blue-400/70 text-white"
+                  : "bg-primary/10 border-primary/40 text-blue-400 hover:bg-primary/20 hover:text-blue-300"
               )}
             >
-              <span className="relative flex h-1.5 w-1.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500" />
-              </span>
-              <span>Free Training</span>
+              Free Training
             </Link>
             <Link
               href="https://lms.tradingedgefx.com/"
